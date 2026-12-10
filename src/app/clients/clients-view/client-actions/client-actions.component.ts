@@ -26,6 +26,7 @@ import { AddClientChargeComponent } from './add-client-charge/add-client-charge.
 import { TakeSurveyComponent } from './take-survey/take-survey.component';
 import { ClientScreenReportsComponent } from './client-screen-reports/client-screen-reports.component';
 import { AddClientCollateralComponent } from './add-client-collateral/add-client-collateral.component';
+import { CreateSelfServiceUserFromClientComponent } from './create-self-service-user/create-self-service-user.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
 /**
@@ -53,7 +54,8 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
     AddClientChargeComponent,
     TakeSurveyComponent,
     ClientScreenReportsComponent,
-    AddClientCollateralComponent
+    AddClientCollateralComponent,
+    CreateSelfServiceUserFromClientComponent
   ]
 })
 export class ClientActionsComponent {
@@ -79,6 +81,7 @@ export class ClientActionsComponent {
     'Take Survey': boolean;
     'Client Screen Reports': boolean;
     'Create Collateral': boolean;
+    'Create Self Service User': boolean;
   } = {
     'Assign Staff': false,
     Close: false,
@@ -96,7 +99,8 @@ export class ClientActionsComponent {
     'Add Charge': false,
     'Take Survey': false,
     'Client Screen Reports': false,
-    'Create Collateral': false
+    'Create Collateral': false,
+    'Create Self Service User': false
   };
 
   /**

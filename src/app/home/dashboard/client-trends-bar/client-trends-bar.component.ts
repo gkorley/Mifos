@@ -13,8 +13,7 @@ import { ActivatedRoute } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 /** rxjs Imports */
-import { forkJoin, merge } from 'rxjs';
-import { skip } from 'rxjs/operators';
+import { Observable, forkJoin, merge } from 'rxjs';
 
 /** Custom Services */
 import { HomeService } from '../../home.service';
@@ -29,7 +28,6 @@ import { NgStyle } from '@angular/common';
 import { MatButtonToggleGroup, MatButtonToggle } from '@angular/material/button-toggle';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
-// Register Chart.js components
 Chart.register(...registerables);
 
 /**
@@ -55,26 +53,14 @@ export class ClientTrendsBarComponent implements OnInit {
   private themingService = inject(ThemingService);
   private destroyRef = inject(DestroyRef);
 
-  /** Current theme */
   private currentTheme = 'light-theme';
 
-  /** Static Form control for office Id */
   officeId = new UntypedFormControl();
-  /** Static Form control for time scale */
   timescale = new UntypedFormControl();
-  /** Office Data */
   officeData: any;
-  /** Chart.js chart */
   chart: any;
-  /** Substitute for resolver */
   hideOutput = true;
 
-  /**
-   * Fetches offices data from `resolve`
-   * @param {HomeService} homeService Home Service
-   * @param {ActivatedRoute} route Activated Route
-   * @param {Dates} dateUtils Date Utils
-   */
   constructor() {
     this.route.data.subscribe((data: { offices: any }) => {
       this.officeData = data.offices;
@@ -82,9 +68,17 @@ export class ClientTrendsBarComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.getChartData();
-    this.initializeControls();
-    // Subscribe to theme changes to update chart legend colors
+    this.officeId.patchValue(1, { emitEvent: false });
+    this.timescale.patchValue('Day', { emitEvent: false });
+
+    this.loadData(1, 'Day');
+
+    merge(this.officeId.valueChanges, this.timescale.valueChanges)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.loadData(this.officeId.value, this.timescale.value);
+      });
+
     this.themingService.theme.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((theme) => {
       this.currentTheme = theme;
       if (this.chart) {
@@ -93,100 +87,67 @@ export class ClientTrendsBarComponent implements OnInit {
     });
   }
 
-  /**
-   * Initialize the form controls for better UX.
-   */
-  initializeControls() {
-    this.officeId.patchValue(1);
-    this.timescale.patchValue('Day');
-  }
+  loadData(officeId: number, timescale: string) {
+    let clientReq$: Observable<any>;
+    let loanReq$: Observable<any>;
 
-  /**
-   * Subscribes to value changes of officeID and timescale controls,
-   * Fetches data accordingly and sets charts based on fetched data.
-   */
-  getChartData() {
-    merge(this.officeId.valueChanges, this.timescale.valueChanges)
-      .pipe(skip(1))
-      .subscribe(() => {
-        const officeId = this.officeId.value;
-        const timescale = this.timescale.value;
-        switch (timescale) {
-          case 'Day':
-            const clientsByDay = this.homeService.getClientTrendsByDay(officeId);
-            const loansByDay = this.homeService.getLoanTrendsByDay(officeId);
-            forkJoin([
-              clientsByDay,
-              loansByDay
-            ]).subscribe((data: any[]) => {
-              const dayLabels = this.getLabels(timescale);
-              const clientCounts = this.getCounts(data[0], dayLabels, timescale, 'client');
-              const loanCounts = this.getCounts(data[1], dayLabels, timescale, 'loan');
-              this.setChart(dayLabels, clientCounts, loanCounts);
-              this.hideOutput = false;
-            });
-            break;
-          case 'Week':
-            const clientsByWeek = this.homeService.getClientTrendsByWeek(officeId);
-            const loansByWeek = this.homeService.getLoanTrendsByWeek(officeId);
-            forkJoin([
-              clientsByWeek,
-              loansByWeek
-            ]).subscribe((data: any[]) => {
-              const weekLabels = this.getLabels(timescale);
-              const clientCounts = this.getCounts(data[0], weekLabels, timescale, 'client');
-              const loanCounts = this.getCounts(data[1], weekLabels, timescale, 'loan');
-              this.setChart(weekLabels, clientCounts, loanCounts);
-              this.hideOutput = false;
-            });
-            break;
-          case 'Month':
-            const clientsByMonth = this.homeService.getClientTrendsByMonth(officeId);
-            const loansByMonth = this.homeService.getLoanTrendsByMonth(officeId);
-            forkJoin([
-              clientsByMonth,
-              loansByMonth
-            ]).subscribe((data: any[]) => {
-              const monthLabels = this.getLabels(timescale);
-              const clientCounts = this.getCounts(data[0], monthLabels, timescale, 'client');
-              const loanCounts = this.getCounts(data[1], monthLabels, timescale, 'loan');
-              this.setChart(monthLabels, clientCounts, loanCounts);
-              this.hideOutput = false;
-            });
-            break;
+    switch (timescale) {
+      case 'Week':
+        clientReq$ = this.homeService.getClientTrendsByWeek(officeId);
+        loanReq$ = this.homeService.getLoanTrendsByWeek(officeId);
+        break;
+      case 'Month':
+        clientReq$ = this.homeService.getClientTrendsByMonth(officeId);
+        loanReq$ = this.homeService.getLoanTrendsByMonth(officeId);
+        break;
+      default:
+        clientReq$ = this.homeService.getClientTrendsByDay(officeId);
+        loanReq$ = this.homeService.getLoanTrendsByDay(officeId);
+    }
+
+    const labels = this.getLabels(timescale);
+
+    // cancelled on leaving the dashboard: a late answer would draw on a destroyed canvas (console error)
+    forkJoin([
+      clientReq$,
+      loanReq$
+    ])
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (data: any[]) => {
+          const clientCounts = this.getCounts(data[0], labels, timescale, 'client');
+          const loanCounts = this.getCounts(data[1], labels, timescale, 'loan');
+          this.setChart(labels, clientCounts, loanCounts);
+          this.hideOutput = false;
+        },
+        error: () => {
+          this.setChart(labels, Array(labels.length).fill(0), Array(labels.length).fill(0));
+          this.hideOutput = false;
         }
       });
   }
 
-  /**
-   * Gets Abscissa Labels.
-   * @param {string} timescale User's timescale choice.
-   */
   getLabels(timescale: string) {
     const date = new Date();
-    const labelsArray = [];
+    const labelsArray: any[] = [];
     switch (timescale) {
       case 'Day':
         while (labelsArray.length < 12) {
           date.setDate(date.getDate() - 1);
-          const transformedDate = this.dateUtils.formatDate(date, 'd/M');
-          labelsArray.push(transformedDate);
+          labelsArray.push(this.dateUtils.formatDate(date, 'd/M'));
         }
         break;
       case 'Week':
-        /** 1st January of present year */
         const onejan = new Date(date.getFullYear(), 0, 1);
         while (labelsArray.length < 12) {
           date.setDate(date.getDate() - 7);
-          /** Gets current week number */
           const weekNumber = Math.ceil(((date.getTime() - onejan.getTime()) / 86400000 + onejan.getDay() + 1) / 7);
           labelsArray.push(weekNumber);
         }
         break;
       case 'Month':
         while (labelsArray.length < 12) {
-          const transformedDate = this.dateUtils.formatDate(date, 'MMMM');
-          labelsArray.push(transformedDate);
+          labelsArray.push(this.dateUtils.formatDate(date, 'MMMM'));
           date.setMonth(date.getMonth() - 1);
         }
         break;
@@ -194,38 +155,24 @@ export class ClientTrendsBarComponent implements OnInit {
     return labelsArray.reverse();
   }
 
-  /**
-   * Get bar heights for clients/loans trends.
-   * @param {any[]} response API response array.
-   * @param {any[]} labels Abscissa Labels.
-   * @param {string} timescale User's timescale choice.
-   * @param {string} type 'client' or 'loan'.
-   */
-  getCounts(response: any[], labels: any[], timescale: string, type: string) {
+  getCounts(response: any[], labels: any[], timescale: string, type: string): number[] {
     let counts: number[] = [];
     switch (timescale) {
       case 'Day':
         labels.forEach((label: any) => {
-          const day = response.find((entry: any) => {
-            const transformedDate = this.dateUtils.formatDate(entry.days, 'd/M');
-            return transformedDate === label;
-          });
+          const day = response?.find((entry: any) => this.dateUtils.formatDate(entry.days, 'd/M') === label);
           counts = this.updateCount(day, counts, type);
         });
         break;
       case 'Week':
         labels.forEach((label: any) => {
-          const week = response.find((entry: any) => {
-            return entry.Weeks === label;
-          });
+          const week = response?.find((entry: any) => entry.Weeks === label);
           counts = this.updateCount(week, counts, type);
         });
         break;
       case 'Month':
         labels.forEach((label: any) => {
-          const month = response.find((entry: any) => {
-            return entry.Months === label;
-          });
+          const month = response?.find((entry: any) => entry.Months === label);
           counts = this.updateCount(month, counts, type);
         });
         break;
@@ -233,35 +180,15 @@ export class ClientTrendsBarComponent implements OnInit {
     return counts;
   }
 
-  /**
-   * Updates the counts array.
-   * @param {any} span Time span.
-   * @param {any[]} counts Counts.
-   * @param {string} type 'client' or 'loan'
-   */
-  updateCount(span: any, counts: any[], type: string) {
+  updateCount(span: any, counts: any[], type: string): number[] {
     if (span) {
-      switch (type) {
-        case 'client':
-          counts.push(span.count);
-          break;
-        case 'loan':
-          counts.push(span.lcount);
-          break;
-      }
+      counts.push(type === 'client' ? span.count : span.lcount);
     } else {
       counts.push(0);
     }
     return counts;
   }
 
-  /**
-   * Creates an instance of Chart.js multi-bar chart.
-   * Refer: https://www.chartjs.org/docs/latest/charts/bar.html for configuration details.
-   * @param {any[]} labels Abscissa Labels.
-   * @param {number[]} clientCounts Clients Ordinate.
-   * @param {number[]} loanCounts Loans Ordinate.
-   */
   setChart(labels: any[], clientCounts: number[], loanCounts: number[]) {
     const legendColor = this.getLegendColor();
 
@@ -269,42 +196,66 @@ export class ClientTrendsBarComponent implements OnInit {
       this.chart = new Chart('client-trends-bar', {
         type: 'line',
         data: {
-          labels: labels,
+          labels,
           datasets: [
             {
               label: 'New Clients',
               data: clientCounts,
-              backgroundColor: 'dodgerblue',
-              borderColor: 'dodgerblue',
-              borderWidth: 2,
-              fill: false
+              backgroundColor: 'rgba(32, 156, 238, 0.15)',
+              borderColor: '#209cee',
+              borderWidth: 2.5,
+              pointBackgroundColor: '#209cee',
+              pointRadius: 4,
+              tension: 0.4,
+              fill: true
             },
             {
               label: 'Loans Disbursed',
               data: loanCounts,
-              backgroundColor: 'red',
-              borderColor: 'red',
-              borderWidth: 2,
-              fill: false
+              backgroundColor: 'rgba(231, 76, 60, 0.1)',
+              borderColor: '#e74c3c',
+              borderWidth: 2.5,
+              pointBackgroundColor: '#e74c3c',
+              pointRadius: 4,
+              tension: 0.4,
+              fill: true
             }
           ]
         },
         options: {
           responsive: true,
+          interaction: {
+            mode: 'index',
+            intersect: false
+          },
           plugins: {
             legend: {
               labels: {
-                color: legendColor
+                color: legendColor,
+                usePointStyle: true,
+                padding: 20
               }
+            },
+            tooltip: {
+              backgroundColor: 'rgba(30, 40, 55, 0.92)',
+              padding: 12,
+              titleColor: '#ffffff',
+              bodyColor: '#d0dbe8'
             }
           },
           scales: {
+            x: {
+              grid: { color: 'rgba(0,0,0,0.05)' },
+              ticks: { color: legendColor }
+            },
             y: {
               min: 0,
+              grid: { color: 'rgba(0,0,0,0.05)' },
+              ticks: { color: legendColor },
               title: {
                 display: true,
-                text: 'Values',
-                color: '#1074B9'
+                text: 'Count',
+                color: '#1074b9'
               }
             }
           }
@@ -318,21 +269,16 @@ export class ClientTrendsBarComponent implements OnInit {
     }
   }
 
-  /**
-   * Gets the legend color based on the current theme.
-   */
   private getLegendColor(): string {
-    return this.currentTheme === 'dark-theme' ? 'white' : '#666';
+    return this.currentTheme === 'dark-theme' ? '#d0dbe8' : '#555';
   }
 
-  /**
-   * Updates chart colors based on the current theme.
-   */
   updateChartColors() {
     const legendColor = this.getLegendColor();
-
     if (this.chart?.options?.plugins?.legend?.labels) {
       this.chart.options.plugins.legend.labels.color = legendColor;
+      this.chart.options.scales.x.ticks.color = legendColor;
+      this.chart.options.scales.y.ticks.color = legendColor;
       this.chart.update();
     }
   }

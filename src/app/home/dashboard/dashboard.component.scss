@@ -6,60 +6,267 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-.card {
-  box-sizing: border-box;
-  padding: 2%;
+.dashboard-container {
+  padding: 24px;
   display: flex;
   flex-direction: column;
-  overflow-x: hidden;
+  gap: 24px;
+  background: #f0f4f8;
+  min-height: calc(100vh - 64px);
+  box-sizing: border-box;
+}
 
-  .search {
-    width: 100%;
-    padding: 12px;
+// ─── Header ──────────────────────────────────────────────────────────────────
 
-    mat-card-content {
-      width: 100%;
-    }
+.dashboard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
 
-    mat-form-field {
-      width: 100%;
-    }
-  }
-
-  .top-card {
-    flex: 1 0 100%;
-
-    .trends-bar {
-      width: 100%;
-      flex: 1 0 100%;
-    }
-  }
-
-  .bottom-card {
+  .header-left {
     display: flex;
-    flex-flow: row wrap;
-    gap: 2px;
+    align-items: center;
+    gap: 14px;
 
-    .amount-collected,
-    .amount-disbursed {
-      flex: 1 0 calc(40% - 10px);
-      padding: 0;
-      margin: 10px;
+    .header-icon {
+      font-size: 2rem;
+      color: #00427e;
+    }
+
+    .dashboard-title {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #1a2a3a;
+      margin: 0;
+      line-height: 1.2;
+    }
+
+    .dashboard-subtitle {
+      margin: 2px 0 0;
+      font-size: 0.9rem;
+      color: #5a6a7a;
+    }
+  }
+
+  .header-right {
+    .search-field {
+      min-width: 300px;
+
+      /* stylelint-disable-next-line media-feature-range-notation -- Safari compatibility */
+      @media (max-width: 480px) {
+        min-width: 100%;
+      }
     }
   }
 }
 
-@media screen and (width <= 768px) {
-  .top-card,
-  .bottom-card {
-    flex-direction: column;
+// ─── KPI Cards ───────────────────────────────────────────────────────────────
 
-    .trends-bar,
-    .amount-collected,
-    .amount-disbursed {
-      flex: 1 0 100%;
-      width: 100%;
-      margin: 10px 0;
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr); /* stylelint-disable-line unit-allowed-list */
+  gap: 18px;
+
+  /* stylelint-disable-next-line media-feature-range-notation -- Safari compatibility */
+  @media (max-width: 1100px) {
+    grid-template-columns: repeat(2, 1fr); /* stylelint-disable-line unit-allowed-list */
+  }
+
+  /* stylelint-disable-next-line media-feature-range-notation -- Safari compatibility */
+  @media (max-width: 600px) {
+    grid-template-columns: 1fr; /* stylelint-disable-line unit-allowed-list */
+  }
+}
+
+.kpi-card {
+  border-radius: 14px !important;
+  border: none !important;
+  box-shadow: 0 2px 12px rgb(0 0 0 / 7%) !important;
+  border-left: 5px solid transparent;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 12%) !important;
+  }
+
+  mat-card-content {
+    display: flex !important;
+    align-items: center;
+    gap: 18px;
+    padding: 22px 18px !important;
+  }
+
+  .kpi-icon-wrap {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.55rem;
+    flex-shrink: 0;
+  }
+
+  .kpi-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+
+    .kpi-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 600;
+      color: #8a9bb0;
+    }
+
+    .kpi-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .kpi-loading {
+      opacity: 0.35;
+    }
+  }
+
+  &.kpi-green {
+    border-left-color: #27ae60;
+
+    .kpi-icon-wrap {
+      background: #e8f8f0;
+      color: #27ae60;
+    }
+
+    .kpi-value {
+      color: #27ae60;
+    }
+  }
+
+  &.kpi-orange {
+    border-left-color: #f39c12;
+
+    .kpi-icon-wrap {
+      background: #fef9e7;
+      color: #f39c12;
+    }
+
+    .kpi-value {
+      color: #e67e22;
+    }
+  }
+
+  &.kpi-blue {
+    border-left-color: #2980b9;
+
+    .kpi-icon-wrap {
+      background: #e8f4fd;
+      color: #2980b9;
+    }
+
+    .kpi-value {
+      color: #2980b9;
+    }
+  }
+
+  &.kpi-red {
+    border-left-color: #e74c3c;
+
+    .kpi-icon-wrap {
+      background: #fdf2f0;
+      color: #e74c3c;
+    }
+
+    .kpi-value {
+      color: #e74c3c;
+    }
+  }
+
+  &.kpi-teal {
+    border-left-color: #16a085;
+
+    .kpi-icon-wrap {
+      background: #e6f7f3;
+      color: #16a085;
+    }
+
+    .kpi-value {
+      color: #16a085;
+    }
+  }
+}
+
+.kpi-link {
+  cursor: pointer;
+}
+
+// ─── Charts ──────────────────────────────────────────────────────────────────
+
+.chart-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr; /* stylelint-disable-line unit-allowed-list */
+  gap: 24px;
+
+  /* stylelint-disable-next-line media-feature-range-notation -- Safari compatibility */
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr; /* stylelint-disable-line unit-allowed-list */
+  }
+}
+
+.chart-half {
+  width: 100%;
+}
+
+// ─── Dark theme overrides ─────────────────────────────────────────────────────
+
+:host-context(.dark-theme) {
+  .dashboard-container {
+    background: #1a2332;
+  }
+
+  .dashboard-header {
+    .header-left {
+      .dashboard-title {
+        color: #e8edf2;
+      }
+
+      .dashboard-subtitle {
+        color: #8fa0b4;
+      }
+    }
+  }
+
+  .kpi-card {
+    background: #243044 !important;
+
+    .kpi-info .kpi-label {
+      color: #6a8099;
+    }
+
+    &.kpi-green .kpi-icon-wrap {
+      background: #1a3326;
+    }
+
+    &.kpi-orange .kpi-icon-wrap {
+      background: #332a15;
+    }
+
+    &.kpi-blue .kpi-icon-wrap {
+      background: #162536;
+    }
+
+    &.kpi-red .kpi-icon-wrap {
+      background: #301c1a;
+    }
+
+    &.kpi-teal .kpi-icon-wrap {
+      background: #12322c;
     }
   }
 }

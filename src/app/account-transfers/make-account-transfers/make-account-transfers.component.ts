@@ -40,6 +40,7 @@ import {
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { CdkTextareaAutosize } from '@angular/cdk/text-field';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { BimLoaderComponent } from 'app/shared/bim-loader/bim-loader.component';
 
 /**
  * Create account transfers
@@ -62,7 +63,8 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
     MatStepperNext,
     MatStepperPrevious,
     FaIconComponent,
-    CdkTextareaAutosize
+    CdkTextareaAutosize,
+    BimLoaderComponent
   ]
 })
 export class MakeAccountTransfersComponent implements OnInit, AfterViewInit {

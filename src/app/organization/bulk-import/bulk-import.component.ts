@@ -31,8 +31,8 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   ]
 })
 export class BulkImportComponent {
-  // Initialize an array of 17 boolean values, all set to false
-  arrowBooleans: boolean[] = new Array(17).fill(false);
+  // Initialize an array of 18 boolean values, all set to false
+  arrowBooleans: boolean[] = new Array(18).fill(false);
 
   constructor() {}
 

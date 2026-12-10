@@ -12,6 +12,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 
 /** rxjs Imports */
 import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 
 /**
  * Users service.
@@ -34,6 +35,13 @@ export class UsersService {
    */
   getUsersTemplate(): Observable<any> {
     return this.http.get('/users/template');
+  }
+
+  /**
+   * @returns {Observable<any[]>} Self-service users only
+   */
+  getSelfServiceUsers(): Observable<any[]> {
+    return this.getUsers().pipe(map((users: any[]) => users.filter((u: any) => u.isSelfServiceUser)));
   }
 
   /**

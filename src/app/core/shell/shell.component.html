@@ -25,6 +25,8 @@
 
   <!-- Content -->
   <mat-sidenav-content class="sidenav">
+    <!-- Non-live tenant (e.g. sandbox) ribbon -->
+    <mifosx-tenant-banner></mifosx-tenant-banner>
     <!-- Toolbar -->
     <mifosx-toolbar [sidenav]="sidenav" (collapse)="toggleCollapse($event)"></mifosx-toolbar>
     <!-- Progress Bar -->

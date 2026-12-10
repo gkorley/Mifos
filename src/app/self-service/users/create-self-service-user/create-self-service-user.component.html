@@ -1,0 +1,147 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="container">
+  <mat-card>
+    <mat-card-content>
+      <p class="muted-text">
+        {{
+          'labels.text.Self service users are client-facing accounts restricted to /self/* endpoints. They can only access data for clients they are mapped to.'
+            | translate
+        }}
+      </p>
+    </mat-card-content>
+  </mat-card>
+
+  <form [formGroup]="userForm" (ngSubmit)="submit()">
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title>{{ 'labels.heading.Create Self Service User' | translate }}</mat-card-title>
+      </mat-card-header>
+
+      <mat-card-content>
+        <div class="layout-row-wrap layout-lt-md-column gap-2percent">
+          <mat-form-field class="flex-48">
+            <mat-label>{{ 'labels.inputs.Username' | translate }}</mat-label>
+            <input matInput formControlName="username" required />
+            <mat-error *ngIf="userForm.controls.username.hasError('required')">
+              {{ 'labels.inputs.Username' | translate }} {{ 'labels.commons.is required' | translate }}
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field class="flex-48">
+            <mat-label>{{ 'labels.inputs.Email' | translate }}</mat-label>
+            <input matInput formControlName="email" type="email" />
+            <mat-error *ngIf="userForm.controls.email.hasError('required')">
+              {{ 'labels.inputs.Email' | translate }} {{ 'labels.commons.is required' | translate }}
+            </mat-error>
+            <mat-error *ngIf="userForm.controls.email.hasError('email')">
+              {{ 'labels.inputs.Email' | translate }} {{ 'labels.commons.is not valid' | translate }}
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field class="flex-48">
+            <mat-label>{{ 'labels.inputs.First Name' | translate }}</mat-label>
+            <input matInput formControlName="firstname" required />
+            <mat-error *ngIf="userForm.controls.firstname.hasError('required')">
+              {{ 'labels.inputs.First Name' | translate }} {{ 'labels.commons.is required' | translate }}
+            </mat-error>
+            <mat-error *ngIf="userForm.controls.firstname.hasError('pattern')">
+              {{ 'labels.inputs.First Name' | translate }}
+              {{ 'labels.commons.should begin with a capital letter' | translate }}
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field class="flex-48">
+            <mat-label>{{ 'labels.inputs.Last Name' | translate }}</mat-label>
+            <input matInput formControlName="lastname" required />
+            <mat-error *ngIf="userForm.controls.lastname.hasError('required')">
+              {{ 'labels.inputs.Last Name' | translate }} {{ 'labels.commons.is required' | translate }}
+            </mat-error>
+            <mat-error *ngIf="userForm.controls.lastname.hasError('pattern')">
+              {{ 'labels.inputs.Last Name' | translate }}
+              {{ 'labels.commons.should begin with a capital letter' | translate }}
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field class="flex-48">
+            <mat-label>{{ 'labels.inputs.Office' | translate }}</mat-label>
+            <mat-select formControlName="officeId" required>
+              <mat-option *ngFor="let office of officesData" [value]="office.id">
+                {{ office.name }}
+              </mat-option>
+            </mat-select>
+            <mat-error *ngIf="userForm.controls.officeId.hasError('required')">
+              {{ 'labels.inputs.Office' | translate }} {{ 'labels.commons.is required' | translate }}
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field class="flex-48">
+            <mat-label>{{ 'labels.inputs.Staff' | translate }}</mat-label>
+            <mat-select formControlName="staffId">
+              <mat-option value="">{{ 'labels.inputs.None' | translate }}</mat-option>
+              <mat-option *ngFor="let staff of staffData" [value]="staff.id">
+                {{ staff.displayName }}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field class="flex-48">
+            <mat-label>{{ 'labels.inputs.Roles' | translate }}</mat-label>
+            <mat-select formControlName="roles" multiple required>
+              <mat-option *ngFor="let role of rolesData" [value]="role.id">
+                {{ role.name }}
+              </mat-option>
+            </mat-select>
+            <mat-error *ngIf="userForm.controls.roles.hasError('required')">
+              {{ 'labels.inputs.Roles' | translate }} {{ 'labels.commons.is required' | translate }}
+            </mat-error>
+          </mat-form-field>
+
+          <div class="flex-48 layout-column">
+            <mat-checkbox labelPosition="before" formControlName="sendPasswordToEmail">
+              {{ 'labels.inputs.Send Password to Email' | translate }}
+            </mat-checkbox>
+            <mat-checkbox labelPosition="before" formControlName="passwordNeverExpires">
+              {{ 'labels.inputs.Password Never Expires' | translate }}
+            </mat-checkbox>
+          </div>
+
+          <ng-container *ngIf="!userForm.value.sendPasswordToEmail">
+            <mat-form-field class="flex-48">
+              <mat-label>{{ 'labels.inputs.Password' | translate }}</mat-label>
+              <input matInput formControlName="password" type="password" required />
+              <mat-error *ngIf="userForm.controls.password?.hasError('required')">
+                {{ 'labels.inputs.Password' | translate }} {{ 'labels.commons.is required' | translate }}
+              </mat-error>
+            </mat-form-field>
+            <mat-form-field class="flex-48">
+              <mat-label>{{ 'labels.inputs.Repeat Password' | translate }}</mat-label>
+              <input matInput formControlName="repeatPassword" type="password" required />
+              <mat-error *ngIf="userForm.controls.repeatPassword?.hasError('required')">
+                {{ 'labels.inputs.Repeat Password' | translate }} {{ 'labels.commons.is required' | translate }}
+              </mat-error>
+              <mat-error *ngIf="userForm.hasError('confirmPassword')">
+                {{ 'labels.commons.Passwords do not match' | translate }}
+              </mat-error>
+            </mat-form-field>
+          </ng-container>
+        </div>
+      </mat-card-content>
+
+      <mat-card-actions class="layout-row align-center gap-5px responsive-column">
+        <button type="button" mat-raised-button [routerLink]="['../']">
+          {{ 'labels.buttons.Cancel' | translate }}
+        </button>
+        <button mat-raised-button color="primary" [disabled]="!userForm.valid" type="submit">
+          {{ 'labels.buttons.Submit' | translate }}
+        </button>
+      </mat-card-actions>
+    </mat-card>
+  </form>
+</div>

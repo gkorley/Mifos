@@ -21,6 +21,8 @@ export const environment = {
   // For connecting to server running elsewhere update the tenant identifier
   fineractPlatformTenantId: loadedEnv['fineractPlatformTenantId'] || 'default',
   fineractPlatformTenantIds: loadedEnv['fineractPlatformTenantIds'] || 'default',
+  // Optional display names, e.g. "default:BIM Live,sandbox:Sandbox (demo data)"
+  fineractPlatformTenantLabels: loadedEnv['fineractPlatformTenantLabels'] || '',
   // For connecting to others servers running elsewhere update the base API URL
   baseApiUrls:
     loadedEnv['fineractApiUrls'] || 'https://demo.mifos.community,https://localhost:8443,' + window.location.origin,
@@ -46,12 +48,6 @@ export const environment = {
   },
   /** Feature flag for Remember Me functionality */
   enableRememberMe: false,
-  warningDialog: {
-    title: 'Warning',
-    content:
-      'This system is for authorized use only. Unauthorized access will result in possible legal action. By accessing this system, you acknowledge that you are authorized to do so and that all data stored and processed here is confidential.',
-    buttonText: 'Close'
-  },
   defaultLanguage: loadedEnv['defaultLanguage'] || 'en-US',
   supportedLanguages:
     loadedEnv['supportedLanguages'] || 'cs-CS,de-DE,en-US,es-MX,fr-FR,it-IT,ko-KO,lt-LT,lv-LV,ne-NE,pt-PT,sw-SW',
@@ -65,8 +61,8 @@ export const environment = {
   displayTenantSelector: loadedEnv['displayTenantSelector'] || 'true',
   /** Production mode - when true, shows minimal hero with only branding at bottom */
   productionMode: loadedEnv['productionMode'] === 'true' || loadedEnv['productionMode'] === true || false,
-  tenantLogoUrl: loadedEnv['tenantLogoUrl'] || 'assets/images/default_home.png',
-  tenantLogoUrlDark: loadedEnv['tenantLogoUrlDark'] || 'assets/images/white-mifos.png',
+  tenantLogoUrl: loadedEnv['tenantLogoUrl'] || 'assets/images/bim-logo.jpg',
+  tenantLogoUrlDark: loadedEnv['tenantLogoUrlDark'] || 'assets/images/bim-logo-dark.jpg',
   documentationBaseUrl: loadedEnv['documentationBaseUrl'] || 'https://mifosforge.jira.com/wiki',
   // Time in seconds, default 60 seconds
   waitTimeForNotifications: loadedEnv['waitTimeForNotifications'] || 60,

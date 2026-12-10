@@ -49,6 +49,7 @@ import { ProfileModule } from './profile/profile.module';
 import { TasksModule } from './tasks/tasks.module';
 import { ConfigurationWizardModule } from './configuration-wizard/configuration-wizard.module';
 import { RemittancesModule } from './remittances/remittances.module';
+import { SelfServiceModule } from './self-service/self-service.module';
 import { PortalModule } from '@angular/cdk/portal';
 
 /** Main Routing Module */
@@ -129,6 +130,7 @@ export function HttpLoaderFactory(http: HttpClient) {
     TasksModule,
     ConfigurationWizardModule,
     RemittancesModule,
+    SelfServiceModule,
     AppRoutingModule,
     NotFoundComponent,
     CallbackComponent,

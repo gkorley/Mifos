@@ -11,7 +11,6 @@ import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute } from '@angular/router';
 import { SavingsService } from 'app/savings/savings.service';
 import { SettingsService } from 'app/settings/settings.service';
-import { environment } from '../../../../environments/environment';
 import { EntityDocumentsTabComponent } from '../../../shared/tabs/entity-documents-tab/entity-documents-tab.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
@@ -56,7 +55,7 @@ export class SavingsDocumentsTabComponent {
         '/documents/' +
         ele.id +
         '/attachment?tenantIdentifier=' +
-        environment.fineractPlatformTenantId;
+        this.settingsService.tenantIdentifier;
       if (ele.fileName) {
         if (
           ele.fileName.toLowerCase().indexOf('.jpg') !== -1 ||

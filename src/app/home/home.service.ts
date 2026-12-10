@@ -32,6 +32,54 @@ export class HomeService {
   }
 
   /**
+   * Fetches the BIM dashboard KPI summary (single-row Table report).
+   * @returns {Observable<any>} Array with one object of KPI values.
+   */
+  getDashboardKpis(): Observable<any> {
+    const httpParams = new HttpParams().set('genericResultSet', 'false');
+    return this.http.get('/runreports/DashboardKpis', { params: httpParams });
+  }
+
+  /**
+   * Fetches the loan ageing (PAR) analysis: one row per days-past-due bucket.
+   * @returns {Observable<any>} Array of { Bucket, Loans, Outstanding }.
+   */
+  getLoanAgeingAnalysis(): Observable<any> {
+    const httpParams = new HttpParams().set('genericResultSet', 'false');
+    return this.http.get('/runreports/LoanAgeingAnalysis', { params: httpParams });
+  }
+
+  /**
+   * Fetches every loan instalment due on a date (Table report "Loans Due By Date"), for all offices the user can see.
+   * @param {string} date Date as yyyy-MM-dd.
+   * @returns {Observable<any>} One object per instalment.
+   */
+  getLoansDueByDate(date: string): Observable<any> {
+    return this.http.get('/runreports/Loans Due By Date', { params: this.singleDateParams(date) });
+  }
+
+  /**
+   * Fetches every loan repayment received on a date (Table report "Loan Repayments By Date"), reversals excluded.
+   * @param {string} date Date as yyyy-MM-dd.
+   * @returns {Observable<any>} One object per repayment transaction.
+   */
+  getLoanRepaymentsByDate(date: string): Observable<any> {
+    return this.http.get('/runreports/Loan Repayments By Date', { params: this.singleDateParams(date) });
+  }
+
+  /** From = To = date, head office (1) and below, all loan officers (-1). */
+  private singleDateParams(date: string): HttpParams {
+    return new HttpParams()
+      .set('R_startDate', date)
+      .set('R_endDate', date)
+      .set('R_officeId', '1')
+      .set('R_loanOfficerId', '-1')
+      .set('locale', 'en')
+      .set('dateFormat', 'yyyy-MM-dd')
+      .set('genericResultSet', 'false');
+  }
+
+  /**
    * @param {number} officeId Office Id.
    * @returns {Observable<any>}
    */

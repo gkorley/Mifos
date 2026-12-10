@@ -15,6 +15,7 @@ import { Observable } from 'rxjs';
 
 /** Custom Services */
 import { ReportsService } from 'app/reports/reports.service';
+import { SettingsService } from 'app/settings/settings.service';
 
 /**
  * Loans Transaction Reciept resolver.
@@ -22,6 +23,7 @@ import { ReportsService } from 'app/reports/reports.service';
 @Injectable()
 export class LoansTransactionRecieptResolver {
   private reportsService = inject(ReportsService);
+  private settingsService = inject(SettingsService);
 
   /**
    * Returns the Loans Transaction Reciept
@@ -37,7 +39,7 @@ export class LoansTransactionRecieptResolver {
     return this.reportsService.getPentahoRunReportData(
       'Loan Transaction Receipt',
       data,
-      'default',
+      this.settingsService.tenantIdentifier,
       'en',
       'dd MMMM yyyy'
     );

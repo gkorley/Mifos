@@ -12,4 +12,17 @@ table {
   .select-row:hover {
     cursor: pointer;
   }
+
+  .new-tab-cell {
+    width: 48px;
+    text-align: right;
+  }
+
+  .new-tab-button {
+    opacity: 0.55;
+  }
+
+  .select-row:hover .new-tab-button {
+    opacity: 1;
+  }
 }

@@ -10,8 +10,9 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams, HttpHeaders } from '@angular/common/http';
 /** rxjs Imports */
-import { BehaviorSubject, Observable, of } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { BehaviorSubject, Observable, of, throwError } from 'rxjs';
+import { map, catchError } from 'rxjs/operators';
+import { HttpErrorResponse } from '@angular/common/http';
 
 /** 3rd party Imports */
 import { OAuthService } from 'angular-oauth2-oidc';
@@ -55,6 +56,8 @@ export class AuthenticationService {
 
   /** Denotes whether the user credentials should persist through sessions. */
   private rememberMe = false;
+  /** Stored username when PasswordResetRequiredException is received before full credentials are available. */
+  private pendingResetUsername: string | null = null;
   /**
    * Denotes the type of storage:
    *
@@ -64,7 +67,6 @@ export class AuthenticationService {
    */
   private storage: Storage = sessionStorage;
   private credentials: Credentials;
-  private dialogShown = false;
   private authMode: AuthMode = AuthMode.Basic;
 
   /** Key to store credentials in storage. */
@@ -203,8 +205,54 @@ export class AuthenticationService {
         map((credentials: Credentials) => {
           this.onLoginSuccess(credentials);
           return true;
+        }),
+        catchError((error: HttpErrorResponse) => {
+          // Fineract returns HTTP 403 (not 200) when shouldRenewPassword is true,
+          // but the body still contains valid credentials.
+          const body = error.error;
+          if (error.status === 403 && body?.authenticated === true && body?.shouldRenewPassword === true) {
+            this.onLoginSuccess(body as Credentials);
+            return of(true);
+          }
+          if (this.isPasswordResetRequiredError(error)) {
+            // Fineract threw PasswordResetRequiredException — credentials are correct but password must be changed.
+            // Set a Basic auth token so the password-change API call can be authenticated.
+            const base64Key = btoa(`${loginContext.username}:${loginContext.password}`);
+            this.authenticationInterceptor.setAuthorizationToken(base64Key);
+            this.pendingResetUsername = loginContext.username;
+            this.alertService.alert({
+              type: 'Password Expired',
+              message: 'Your password has expired, please reset your password!'
+            });
+            return of(false);
+          }
+          // Interceptor skips the alert for /authentication 401s — fire it here.
+          if (error.status === 401) {
+            this.alertService.alert({
+              type: 'Authentication Error',
+              message: 'Invalid User Details. Please try again!'
+            });
+          }
+          return throwError(() => error);
         })
       );
+  }
+
+  private isPasswordResetRequiredError(error: HttpErrorResponse): boolean {
+    if (error.status !== 401) return false;
+    const body = error.error || {};
+    const code: string = body.userMessageGlobalisationCode || body.errors?.[0]?.userMessageGlobalisationCode || '';
+    const message: string =
+      body.developerMessage ||
+      body.defaultUserMessage ||
+      body.errors?.[0]?.developerMessage ||
+      body.errors?.[0]?.defaultUserMessage ||
+      '';
+    return (
+      code.toLowerCase().includes('reset') ||
+      code.toLowerCase().includes('password') ||
+      message.toLowerCase().includes('password reset')
+    );
   }
 
   /**
@@ -335,7 +383,6 @@ export class AuthenticationService {
 
     this.authenticationInterceptor.removeAuthorization();
     this.setCredentials();
-    this.resetDialog();
     this.userLoggedIn$.next(false);
 
     if (this.authMode === AuthMode.OIDC) {
@@ -444,18 +491,6 @@ export class AuthenticationService {
     return this.http.get('/twofactor');
   }
 
-  showDialog() {
-    this.dialogShown = true;
-  }
-
-  resetDialog() {
-    this.dialogShown = false;
-  }
-
-  hasDialogBeenShown() {
-    return this.dialogShown;
-  }
-
   /**
    * Requests OTP to be sent via the given delivery method.
    * @param {any} deliveryMethod Delivery method for the OTP.
@@ -511,19 +546,25 @@ export class AuthenticationService {
    * @param {any} passwordDetails New password.
    */
   resetPassword(passwordDetails: any) {
-    return this.http.put(`/users/${this.credentials.userId}`, passwordDetails).pipe(
-      map(() => {
-        this.alertService.alert({ type: 'Password Reset Success', message: `Your password was sucessfully reset!` });
-        this.authenticationInterceptor.removeAuthorization();
-        this.authenticationInterceptor.removeTwoFactorAuthorization();
-        const loginContext: LoginContext = {
-          username: this.credentials.username,
-          password: passwordDetails.password,
-          remember: this.rememberMe
-        };
-        this.login(loginContext).subscribe();
-      })
-    );
+    const afterReset = (username: string) => {
+      this.alertService.alert({ type: 'Password Reset Success', message: 'Your password was successfully reset!' });
+      this.authenticationInterceptor.removeAuthorization();
+      this.authenticationInterceptor.removeTwoFactorAuthorization();
+      this.pendingResetUsername = null;
+      const loginContext: LoginContext = { username, password: passwordDetails.password, remember: this.rememberMe };
+      this.login(loginContext).subscribe();
+    };
+
+    if (this.credentials?.userId) {
+      // Normal path: shouldRenewPassword came back with full credentials.
+      const username = this.credentials.username;
+      return this.http.put(`/users/${this.credentials.userId}`, passwordDetails).pipe(map(() => afterReset(username)));
+    }
+
+    // PasswordResetRequiredException path: try self-service endpoint (Fineract may allow it
+    // when the request targets the password-change URL).
+    const username = this.pendingResetUsername || '';
+    return this.http.put('/self/user', passwordDetails).pipe(map(() => afterReset(username)));
   }
 
   /*

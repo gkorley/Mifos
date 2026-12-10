@@ -54,17 +54,22 @@ export class PentahoComponent implements OnChanges {
       .getPentahoRunReportData(
         this.dataObject.report.name,
         this.dataObject.formData,
-        'default',
+        this.settingsService.tenantIdentifier,
         this.settingsService.language.code,
         this.settingsService.dateFormat
       )
-      .subscribe((res: any) => {
-        const contentType = res.headers.get('Content-Type');
-        const file = new Blob([res.body], { type: contentType });
-        const filecontent = URL.createObjectURL(file);
-        this.pentahoUrl = this.sanitizer.bypassSecurityTrustResourceUrl(filecontent);
-        this.hideOutput = false;
-        this.progressBarService.decrease();
+      .subscribe({
+        next: (res: any) => {
+          const contentType = res.headers.get('Content-Type');
+          const file = new Blob([res.body], { type: contentType });
+          const filecontent = URL.createObjectURL(file);
+          this.pentahoUrl = this.sanitizer.bypassSecurityTrustResourceUrl(filecontent);
+          this.hideOutput = false;
+          this.progressBarService.decrease();
+        },
+        error: () => {
+          this.progressBarService.decrease();
+        }
       });
   }
 }

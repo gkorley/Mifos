@@ -24,7 +24,11 @@ import {
   MatRow
 } from '@angular/material/table';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { MatIconButton } from '@angular/material/button';
+import { MatTooltip } from '@angular/material/tooltip';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { NewTab } from 'app/core/utils/new-tab';
 
 /**
  * Reports component.
@@ -47,12 +51,16 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
     MatHeaderRow,
     MatRowDef,
     MatRow,
-    MatPaginator
+    MatPaginator,
+    MatIconButton,
+    MatTooltip,
+    FaIconComponent
   ]
 })
 export class ReportsComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private newTab = inject(NewTab);
 
   /** Reports data. */
   reportsData: any;
@@ -62,7 +70,8 @@ export class ReportsComponent implements OnInit {
   displayedColumns: string[] = [
     'reportName',
     'reportType',
-    'reportCategory'
+    'reportCategory',
+    'newTab'
   ];
   /** Data source for reports table. */
   dataSource = new MatTableDataSource();
@@ -124,6 +133,44 @@ export class ReportsComponent implements OnInit {
       return data.reportCategory === filter;
     };
     this.dataSource.filter = this.filter;
+  }
+
+  /**
+   * Opens the report on a row click; Ctrl/Cmd/Shift+click or middle-click opens it in a new tab instead, so
+   * several reports can run side by side.
+   * @param {any} report Report row.
+   * @param {MouseEvent} event Click or auxclick event.
+   */
+  openReport(report: any, event: MouseEvent) {
+    if (event.type === 'auxclick' && event.button !== 1) {
+      return;
+    }
+    if (this.newTab.isNewTabGesture(event)) {
+      event.preventDefault();
+      this.openInNewTab(report);
+      return;
+    }
+    this.router.navigate(this.reportRoute(report), { queryParams: this.reportQueryParams(report) });
+  }
+
+  /**
+   * Opens the report in a new browser tab that stays signed in.
+   * @param {any} report Report row.
+   */
+  openInNewTab(report: any) {
+    this.newTab.open(this.reportRoute(report), this.reportQueryParams(report));
+  }
+
+  private reportRoute(report: any): any[] {
+    return [
+      '/reports',
+      'run',
+      report.reportName
+    ];
+  }
+
+  private reportQueryParams(report: any) {
+    return { type: report.reportType, id: report.id };
   }
 
   /**

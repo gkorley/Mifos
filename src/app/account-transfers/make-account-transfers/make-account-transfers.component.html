@@ -228,12 +228,7 @@
       <ng-template matStepLabel>{{ 'labels.heading.Transfer Details' | translate }}</ng-template>
 
       @if (isLoading) {
-        <div class="loader-wrapper">
-          <div class="bottom triangle"></div>
-          <div class="top triangle"></div>
-          <div class="left triangle"></div>
-          <div class="right triangle"></div>
-        </div>
+        <mifosx-bim-loader [inline]="true"></mifosx-bim-loader>
       }
 
       @if (!isLoading) {
@@ -370,12 +365,7 @@
       <ng-template matStepLabel>{{ 'labels.heading.Transfer Status' | translate }}</ng-template>
 
       @if (isLoading) {
-        <div class="loader-wrapper">
-          <div class="bottom triangle"></div>
-          <div class="top triangle"></div>
-          <div class="left triangle"></div>
-          <div class="right triangle"></div>
-        </div>
+        <mifosx-bim-loader [inline]="true"></mifosx-bim-loader>
       }
 
       @if (!isLoading && transferComplete) {

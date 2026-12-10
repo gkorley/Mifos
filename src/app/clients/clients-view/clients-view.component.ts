@@ -167,9 +167,11 @@ export class ClientsViewComponent implements OnInit {
   }
 
   ngOnInit() {
+    if (!this.clientViewData.imageId) {
+      return;
+    }
     this.clientsService.getClientProfileImage(this.clientViewData.id).subscribe({
       next: (base64Image: any) => {
-        // If base64Image is null, client has no profile image
         if (base64Image) {
           this.clientImage = this._sanitizer.bypassSecurityTrustResourceUrl(base64Image);
         } else {
@@ -177,7 +179,6 @@ export class ClientsViewComponent implements OnInit {
         }
       },
       error: (error: any) => {
-        // Handle any unexpected errors
         console.error('Error loading client profile image:', error);
         this.clientImage = null;
       }

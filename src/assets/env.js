@@ -19,6 +19,7 @@
 
   window["env"]["fineractPlatformTenantId"] = '';
   window["env"]["fineractPlatformTenantIds"] = '';
+  window["env"]["fineractPlatformTenantLabels"] = '';
 
   window['env']['tenantLogoUrl'] = '';
   window['env']['tenantLogoUrlDark'] = '';

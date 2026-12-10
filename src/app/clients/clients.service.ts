@@ -190,13 +190,11 @@ export class ClientsService {
         responseType: 'text'
       })
       .pipe(
-        // Handle the error here and return null when no image is found (404)
+        // 404 = not found, 403 = no image stored (Fineract returns 403 with "identifier -1 does not exist")
         catchError((error) => {
-          if (error.status === 404) {
-            // Client has no profile image - return null without propagating error
+          if (error.status === 404 || error.status === 403) {
             return of(null);
           }
-          // For other errors, rethrow the error
           return throwError(() => error);
         })
       );

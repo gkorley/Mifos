@@ -167,13 +167,18 @@ export class CreateClientComponent {
     }
 
     this.clientsService.createClient(clientData).subscribe((response: any) => {
-      this.router.navigate(
-        [
-          '../',
-          response.resourceId
-        ],
-        { relativeTo: this.route }
-      );
+      if (response.rollbackTransaction) {
+        // Maker-checker workflow: command queued for approval, no client created yet
+        this.router.navigate(['../'], { relativeTo: this.route });
+      } else {
+        this.router.navigate(
+          [
+            '../',
+            response.resourceId
+          ],
+          { relativeTo: this.route }
+        );
+      }
     });
   }
 }

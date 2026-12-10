@@ -1,0 +1,251 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="container">
+  <mat-card>
+    <form [formGroup]="journalEntryForm" (ngSubmit)="submit()">
+      <mat-card-content>
+        <div class="layout-row-wrap responsive-column gap-2percent">
+          <mat-form-field class="flex-48">
+            <mat-label>{{ 'labels.inputs.Office' | translate }}</mat-label>
+            <mat-select required formControlName="officeId">
+              @for (office of officeData; track office.id) {
+                <mat-option [value]="office.id">
+                  {{ office.name }}
+                </mat-option>
+              }
+            </mat-select>
+            @if (journalEntryForm.controls.officeId.hasError('required')) {
+              <mat-error>
+                {{ 'labels.inputs.Office' | translate }} {{ 'labels.commons.is' | translate }}
+                <strong>{{ 'labels.commons.required' | translate }}</strong>
+              </mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field class="flex-23">
+            <mat-label>{{ 'labels.inputs.Currency' | translate }}</mat-label>
+            <mat-select required formControlName="currencyCode">
+              @for (currency of currencyData; track currency.code) {
+                <mat-option [value]="currency.code">
+                  {{ currency.displayLabel }}
+                </mat-option>
+              }
+            </mat-select>
+            @if (journalEntryForm.controls.currencyCode.hasError('required')) {
+              <mat-error>
+                {{ 'labels.inputs.Currency' | translate }} {{ 'labels.commons.is' | translate }}
+                <strong>{{ 'labels.commons.required' | translate }}</strong>
+              </mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field class="flex-23" (click)="transactionDatePicker.open()">
+            <mat-label>{{ 'labels.inputs.Transaction Date' | translate }}</mat-label>
+            <input
+              matInput
+              [min]="minDate"
+              [max]="maxDate"
+              [matDatepicker]="transactionDatePicker"
+              required
+              formControlName="transactionDate"
+            />
+            <mat-datepicker-toggle matSuffix [for]="transactionDatePicker"></mat-datepicker-toggle>
+            <mat-datepicker #transactionDatePicker></mat-datepicker>
+            @if (journalEntryForm.controls.transactionDate.hasError('required')) {
+              <mat-error>
+                {{ 'labels.inputs.Transaction Date' | translate }} {{ 'labels.commons.is' | translate }}
+                <strong>{{ 'labels.commons.required' | translate }}</strong>
+              </mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field class="flex-23">
+            <mat-label>{{ 'labels.inputs.Reference Number' | translate }}</mat-label>
+            <input matInput formControlName="referenceNumber" />
+          </mat-form-field>
+
+          <mat-form-field class="flex-23">
+            <mat-label>{{ 'labels.inputs.Payment Type' | translate }}</mat-label>
+            <mat-select formControlName="paymentTypeId">
+              <mat-option value="">--</mat-option>
+              @for (paymentType of paymentTypeData; track paymentType.id) {
+                <mat-option [value]="paymentType.id">
+                  {{ paymentType.name }}
+                </mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field class="flex-23">
+            <mat-label>{{ 'labels.inputs.Receipt Number' | translate }}</mat-label>
+            <input matInput formControlName="receiptNumber" />
+          </mat-form-field>
+
+          <mat-form-field class="flex-23">
+            <mat-label>{{ 'labels.inputs.Cheque Number' | translate }}</mat-label>
+            <input matInput formControlName="checkNumber" />
+          </mat-form-field>
+
+          <mat-form-field class="flex-98">
+            <mat-label>{{ 'labels.inputs.Comments' | translate }}</mat-label>
+            <textarea matInput formControlName="comments" cdkTextareaAutosize cdkAutosizeMinRows="2"></textarea>
+          </mat-form-field>
+        </div>
+
+        <p class="paste-hint">
+          {{ 'labels.text.Multi-line journal entry paste hint' | translate }}
+        </p>
+        @if (pasteSummary) {
+          <p class="paste-summary">{{ pasteSummary }}</p>
+        }
+
+        <div class="lines-wrapper">
+          <table class="journal-lines" formArrayName="lines">
+            <thead>
+              <tr>
+                <th class="line-no">#</th>
+                <th class="account">{{ 'labels.inputs.GL Account' | translate }}</th>
+                <th class="amount">{{ 'labels.inputs.Debit' | translate }}</th>
+                <th class="amount">{{ 'labels.inputs.Credit' | translate }}</th>
+                <th class="narration">{{ 'labels.inputs.Line Narration' | translate }}</th>
+                <th class="actions"></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (line of lines.controls; track line; let i = $index) {
+                <tr [formGroupName]="i" (paste)="onPaste($event, i)" [class.has-error]="showError(i)">
+                  <td class="line-no">{{ i + 1 }}</td>
+                  <td class="account">
+                    <mat-form-field subscriptSizing="dynamic">
+                      <input
+                        matInput
+                        formControlName="account"
+                        autocomplete="off"
+                        [placeholder]="'labels.text.Code or name' | translate"
+                        [matAutocomplete]="auto"
+                        (focus)="filterAccounts(i)"
+                        (input)="filterAccounts(i)"
+                        (blur)="resolveTypedAccount(i)"
+                      />
+                      <mat-autocomplete
+                        #auto="matAutocomplete"
+                        [displayWith]="displayAccount"
+                        (optionSelected)="onAccountSelected(i, $event)"
+                      >
+                        @for (account of filteredAccounts; track account.id) {
+                          <mat-option [value]="account">{{ account.glCode }} · {{ account.name }}</mat-option>
+                        }
+                      </mat-autocomplete>
+                      @if (line.value.sourceName) {
+                        <mat-hint>{{ 'labels.text.Sheet' | translate }}: {{ line.value.sourceName }}</mat-hint>
+                      }
+                    </mat-form-field>
+                    @if (showError(i)) {
+                      <div class="line-error">{{ lineError(i) }}</div>
+                    }
+                  </td>
+                  <td class="amount">
+                    <mat-form-field subscriptSizing="dynamic">
+                      <input matInput formControlName="debit" inputmode="decimal" autocomplete="off" />
+                    </mat-form-field>
+                  </td>
+                  <td class="amount">
+                    <mat-form-field subscriptSizing="dynamic">
+                      <input matInput formControlName="credit" inputmode="decimal" autocomplete="off" />
+                    </mat-form-field>
+                  </td>
+                  <td class="narration">
+                    <mat-form-field subscriptSizing="dynamic">
+                      <input matInput formControlName="comments" autocomplete="off" />
+                    </mat-form-field>
+                  </td>
+                  <td class="actions">
+                    <button
+                      type="button"
+                      mat-icon-button
+                      (click)="removeLine(i)"
+                      [matTooltip]="'labels.buttons.Remove' | translate"
+                    >
+                      <fa-icon icon="minus-circle" size="lg"></fa-icon>
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+            <tfoot>
+              <tr class="totals">
+                <td></td>
+                <td>{{ 'labels.inputs.Total' | translate }} ({{ totals.lineCount }})</td>
+                <td class="amount">{{ toAmount(totals.debit) | number: '1.2-2' }}</td>
+                <td class="amount">{{ toAmount(totals.credit) | number: '1.2-2' }}</td>
+                <td colspan="2">
+                  @if (totals.debit > 0 && totals.difference === 0) {
+                    <span class="balanced">{{ 'labels.text.Balanced' | translate }}</span>
+                  } @else if (totals.difference !== 0) {
+                    <span class="out-of-balance">
+                      {{ 'labels.text.Difference' | translate }}:
+                      {{ toAmount(totals.difference < 0 ? -totals.difference : totals.difference) | number: '1.2-2' }}
+                      ({{ (totals.difference > 0 ? 'labels.text.more debit' : 'labels.text.more credit') | translate }})
+                    </span>
+                  }
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="layout-row gap-5px line-buttons">
+          <button type="button" mat-raised-button (click)="addLines(1)">
+            <fa-icon icon="plus" class="m-r-10"></fa-icon>{{ 'labels.buttons.Add Line' | translate }}
+          </button>
+          <button type="button" mat-raised-button (click)="addLines(5)">
+            {{ 'labels.buttons.Add 5 Lines' | translate }}
+          </button>
+          <button type="button" mat-raised-button (click)="clearLines()">
+            {{ 'labels.buttons.Clear Lines' | translate }}
+          </button>
+        </div>
+        @if (errorCount > 0) {
+          <p class="out-of-balance">{{ errorCount }} {{ 'labels.text.line(s) need attention' | translate }}</p>
+        }
+      </mat-card-content>
+
+      <mat-card-actions class="layout-row align-center gap-5px responsive-column">
+        <button type="button" mat-raised-button [routerLink]="['../../']">
+          {{ 'labels.buttons.Cancel' | translate }}
+        </button>
+        <button mat-raised-button color="primary" [disabled]="!canSubmit" *mifosxHasPermission="'CREATE_JOURNALENTRY'">
+          {{ 'labels.buttons.Submit' | translate }}
+        </button>
+      </mat-card-actions>
+    </form>
+  </mat-card>
+</div>
+
+<ng-template #confirmTemplate>
+  <h1 mat-dialog-title>{{ 'labels.heading.Post Journal Entry' | translate }}</h1>
+  <div mat-dialog-content>
+    <p>
+      {{ totals.lineCount }} {{ 'labels.text.lines, one transaction' | translate }}:
+      {{ 'labels.inputs.Debit' | translate }} {{ toAmount(totals.debit) | number: '1.2-2' }} =
+      {{ 'labels.inputs.Credit' | translate }} {{ toAmount(totals.credit) | number: '1.2-2' }}
+      {{ journalEntryForm.value.currencyCode }}
+    </p>
+    <p>
+      {{ 'labels.inputs.Office' | translate }}: {{ officeName }}<br />
+      {{ 'labels.inputs.Transaction Date' | translate }}: {{ journalEntryForm.value.transactionDate | dateFormat }}
+    </p>
+  </div>
+  <mat-dialog-actions align="end">
+    <button mat-raised-button [mat-dialog-close]="false">{{ 'labels.buttons.Cancel' | translate }}</button>
+    <button mat-raised-button color="primary" [mat-dialog-close]="true">
+      {{ 'labels.buttons.Confirm' | translate }}
+    </button>
+  </mat-dialog-actions>
+</ng-template>

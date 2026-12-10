@@ -30,6 +30,7 @@ import { ThemeStorageService } from './shared/theme-picker/theme-storage.service
 import { AlertService } from './core/alert/alert.service';
 import { AuthenticationService } from './core/authentication/authentication.service';
 import { SettingsService } from './settings/settings.service';
+import { TenantContextService } from './core/tenant/tenant-context.service';
 import { DocumentationLinksService } from 'app/shared/services/documentation-links.service';
 import { IdleTimeoutService } from './home/timeout-dialog/idle-timeout.service';
 import { SessionTimeoutDialogComponent } from './home/timeout-dialog/session-timeout-dialog.component';
@@ -102,6 +103,7 @@ export class WebAppComponent implements OnInit, OnDestroy {
 
   private authSubscription: Subscription;
   private destroy$ = new Subject<void>();
+  private removeTenantListener: () => void;
 
   /**
    * @param {Router} router Router for navigation.
@@ -131,7 +133,8 @@ export class WebAppComponent implements OnInit, OnDestroy {
     private dateUtils: Dates,
     private idle: IdleTimeoutService,
     private dialog: MatDialog,
-    private documentationLinks: DocumentationLinksService
+    private documentationLinks: DocumentationLinksService,
+    private tenantContext: TenantContextService
   ) {}
 
   @HostBinding('class') public cssClass: string;
@@ -234,6 +237,21 @@ export class WebAppComponent implements OnInit, OnDestroy {
       this.settingsService.setTenantIdentifier(environment.fineractPlatformTenantId || 'default');
     }
     this.settingsService.setTenantIdentifiers(environment.fineractPlatformTenantIds.split(','));
+    this.tenantContext.applyBodyMarker();
+    // The active tenant is shared by every tab. If another tab switches it, sign this tab out instead of letting
+    // it keep working against a tenant its user never chose (e.g. posting live business into the sandbox).
+    this.removeTenantListener = this.tenantContext.onTenantChangedInAnotherTab((tenant: string) => {
+      this.tenantContext.applyBodyMarker();
+      if (this.authenticationService.isAuthenticated()) {
+        this.alertService.alert({
+          type: 'Tenant changed',
+          message: `${this.translateService.instant('labels.text.Tenant changed in another tab')} ${this.tenantContext.label(tenant)}`
+        });
+        this.logout();
+      } else {
+        window.location.reload();
+      }
+    });
 
     // Subscribe to session timeout If IdleTimeout is higher than 0 (zero)
     if (environment.session.timeout.idleTimeout > 0) {
@@ -259,6 +277,7 @@ export class WebAppComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    this.removeTenantListener?.();
     this.destroy$.next();
     this.destroy$.complete();
     if (this.authSubscription) {

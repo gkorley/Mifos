@@ -91,7 +91,23 @@
     span {
       padding: 16px 0 0 16px;
       display: block;
-      font-size: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #727272;
+    }
+  }
+
+  .app-sidenav .mat-mdc-list-item.active-menu {
+    background: rgb(0 66 126 / 8%);
+    box-shadow: inset 3px 0 0 #00427e;
+
+    a,
+    fa-icon,
+    .fa {
+      color: #00427e;
+      font-weight: 500;
     }
   }
 
@@ -177,9 +193,32 @@
   }
 }
 
+:host-context(.dark-theme) {
+  .nav-item-sep span {
+    color: #9aa0a6;
+  }
+
+  .app-sidenav .mat-mdc-list-item.active-menu {
+    background: rgb(143 182 224 / 12%);
+    box-shadow: inset 3px 0 0 #8fb6e0;
+
+    a,
+    fa-icon,
+    .fa {
+      color: #8fb6e0;
+    }
+  }
+}
+
 .sidebar-full {
   .navigation-panel {
     padding-top: 5%;
+  }
+
+  .app-brand {
+    margin: 0 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid rgb(0 66 126 / 12%);
   }
 
   .app-sidenav {

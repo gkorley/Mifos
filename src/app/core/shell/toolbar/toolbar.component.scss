@@ -8,10 +8,10 @@
 
 #mifosx-toolbar {
   position: relative;
+  background: linear-gradient(90deg, #002b55 0%, #00427e 55%, #0a5190 100%);
   box-shadow:
-    0 3px 1px -2px rgb(0 0 0 / 20%),
-    0 2px 2px 0 rgb(0 0 0 / 14%),
-    0 1px 5px 0 rgb(0 0 0 / 12%);
+    inset 0 -1px 0 rgb(255 255 255 / 8%),
+    0 2px 8px rgb(0 28 56 / 25%);
 
   .tab-nav-bar {
     display: flex;
@@ -21,14 +21,21 @@
 
   .tab-link {
     min-width: auto;
-    padding: 15px 1rem;
+    margin: 0 2px;
+    padding: 8px 14px;
+    border-radius: 6px;
     text-decoration: none;
     font-weight: 500;
     font-size: 14px;
-    color: rgb(255 255 255 / 70%);
+    letter-spacing: 0.02em;
+    color: rgb(255 255 255 / 78%);
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
 
     &:hover {
       color: #fff;
+      background-color: rgb(255 255 255 / 10%);
     }
 
     cursor: pointer;
@@ -64,6 +71,10 @@
   .mr-1 {
     margin-right: 1rem;
   }
+}
+
+:host-context(.dark-theme) #mifosx-toolbar {
+  background: linear-gradient(90deg, #0f1b28 0%, #16283d 100%);
 }
 
 // Show language icon button only on small screens (when full selector is hidden)

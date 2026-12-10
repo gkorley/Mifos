@@ -6,12 +6,14 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+// BIM Micro-Finance brand: navy #00427e and grey #727272, sampled from bim-logo.jpg.
+
 /* ############ Light mode palettes ################ */
 
 $primary-palette: (
-  100: #5ba2ec,
-  500: #1074b9,
-  700: #004989,
+  100: #9fbad6,
+  500: #00427e,
+  700: #002b55,
   contrast: (
     100: rgb(0 0 0 / 87%),
     500: white,
@@ -20,36 +22,36 @@ $primary-palette: (
 );
 
 $accent-palette: (
-  100: #e7ffa5,
-  500: #b4d575,
-  700: #83a447,
+  100: #c9dcef,
+  500: #2c6fae,
+  700: #174f86,
   contrast: (
     100: rgb(0 0 0 / 87%),
-    500: rgb(0 0 0 / 87%),
-    700: rgb(0 0 0 / 87%)
+    500: white,
+    700: white
   )
 );
 
 /* ############ Dark mode palettes ################ */
 
 $dark-primary-palette: (
-  100: #5ba2ec,
-  500: #1074b9,
-  700: #004989,
+  100: #b8cfe7,
+  500: #3a78b5,
+  700: #1f5b95,
   contrast: (
-    100: white,
-    500: rgb(255 255 255 / 87%),
-    700: rgb(255 255 255 / 87%)
+    100: rgb(0 0 0 / 87%),
+    500: white,
+    700: white
   )
 );
 
 $dark-accent-palette: (
-  100: #e7ffa5,
-  500: #b4d575,
-  700: #83a447,
+  100: #d2e3f4,
+  500: #7eaedf,
+  700: #4f8cc8,
   contrast: (
-    100: white,
-    500: white,
+    100: rgb(0 0 0 / 87%),
+    500: rgb(0 0 0 / 87%),
     700: white
   )
 );

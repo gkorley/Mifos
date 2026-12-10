@@ -91,6 +91,12 @@
   <div class="section">
     <h3>{{ 'labels.heading.Account Information' | translate }}</h3>
     <div class="data-grid">
+      @if (institutionCustomerId) {
+        <div class="data-item">
+          <span class="label">{{ 'labels.inputs.Institution Customer ID' | translate }}</span>
+          <span class="value institution-id">{{ institutionCustomerId }}</span>
+        </div>
+      }
       <div class="data-item">
         <span class="label">{{ 'labels.inputs.Account No' | translate }}</span>
         <span class="value">{{ clientViewData.accountNo || '-' }}</span>

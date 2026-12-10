@@ -92,6 +92,13 @@
       font-style: italic;
       opacity: 0.7;
     }
+
+    &.institution-id {
+      font-family: monospace;
+      font-size: 1.05rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
   }
 }
 

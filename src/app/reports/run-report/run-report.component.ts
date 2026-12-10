@@ -32,11 +32,15 @@ import * as ExcelJS from 'exceljs';
 import { AlertService } from 'app/core/alert/alert.service';
 import { NgIf, NgFor, NgSwitch, NgSwitchCase } from '@angular/common';
 import { MatCheckbox } from '@angular/material/checkbox';
+import { MatSelectTrigger } from '@angular/material/select';
+import { NgxMatSelectSearchModule } from 'ngx-mat-select-search';
+import { TranslateService } from '@ngx-translate/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { TableAndSmsComponent } from './table-and-sms/table-and-sms.component';
 import { ChartComponent } from './chart/chart.component';
 import { PentahoComponent } from './pentaho/pentaho.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { NewTab } from 'app/core/utils/new-tab';
 
 /**
  * Run report component.
@@ -50,6 +54,8 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
     NgSwitch,
     NgSwitchCase,
     MatCheckbox,
+    MatSelectTrigger,
+    NgxMatSelectSearchModule,
     FaIconComponent,
     TableAndSmsComponent,
     ChartComponent,
@@ -62,6 +68,8 @@ export class RunReportComponent implements OnInit {
   private settingsService = inject(SettingsService);
   private alertService = inject(AlertService);
   private dateUtils = inject(Dates);
+  private newTab = inject(NewTab);
+  private translateService = inject(TranslateService);
 
   /** Minimum date allowed. */
   minDate = new Date(2000, 0, 1);
@@ -78,6 +86,11 @@ export class RunReportComponent implements OnInit {
   pentahoReportParameters: any[] = [];
   /** Data to be passed on to component selectors */
   dataObject: any;
+
+  /** Search box of each multi-select parameter, by parameter name */
+  multiSelectSearch: { [name: string]: UntypedFormControl } = {};
+  /** Options of each multi-select parameter that match its search box */
+  shownOptions: { [name: string]: SelectOption[] } = {};
 
   /** Initializes new form group eportForm */
   reportForm = new UntypedFormGroup({});
@@ -138,6 +151,13 @@ export class RunReportComponent implements OnInit {
     });
   }
 
+  /**
+   * Opens the reports list in a new, signed-in tab so another report can run while this one stays on screen.
+   */
+  openReportsInNewTab() {
+    this.newTab.open(['/reports']);
+  }
+
   isTableReport(): boolean {
     return this.report.type === 'Table';
   }
@@ -162,8 +182,13 @@ export class RunReportComponent implements OnInit {
     this.paramData.forEach((param: ReportParameter) => {
       if (!param.parentParameterName) {
         // Non Child Parameter
-        this.reportForm.addControl(param.name, new UntypedFormControl('', Validators.required));
-        if (param.displayType === 'select') {
+        const multiple = param.displayType === 'multiselect';
+        this.reportForm.addControl(param.name, new UntypedFormControl(multiple ? [] : '', Validators.required));
+        if (multiple) {
+          this.multiSelectSearch[param.name] = new UntypedFormControl('');
+          this.multiSelectSearch[param.name].valueChanges.subscribe(() => this.filterOptions(param));
+        }
+        if (param.displayType === 'select' || multiple) {
           this.fetchSelectOptions(param, param.name);
         }
       } else {
@@ -310,7 +335,59 @@ export class RunReportComponent implements OnInit {
       if (param.selectAll === 'Y') {
         param.selectOptions.push({ id: '-1', name: 'All' });
       }
+      if (param.displayType === 'multiselect') {
+        this.filterOptions(param);
+      }
     });
+  }
+
+  /**
+   * Shows the options of a multi-select parameter that match its search box.
+   * @param {ReportParameter} param Multi-select parameter.
+   */
+  filterOptions(param: ReportParameter) {
+    const search = String(this.multiSelectSearch[param.name]?.value || '').toLowerCase();
+    this.shownOptions[param.name] = param.selectOptions.filter((option: SelectOption) =>
+      String(option.name).toLowerCase().includes(search)
+    );
+  }
+
+  /**
+   * How many of the options shown in a multi-select are chosen: 'all', 'some' or 'none'.
+   * @param {ReportParameter} param Multi-select parameter.
+   */
+  shownOptionsSelected(param: ReportParameter): 'all' | 'some' | 'none' {
+    const chosen: any[] = this.reportForm.get(param.name)?.value || [];
+    const shown = this.shownOptions[param.name] || [];
+    const count = shown.filter((option: SelectOption) => chosen.includes(option.id)).length;
+    return count === 0 ? 'none' : count === shown.length ? 'all' : 'some';
+  }
+
+  /**
+   * Select-all box: adds every option shown (after the search) to the choice, or removes them all.
+   * @param {ReportParameter} param Multi-select parameter.
+   * @param {boolean} checked State of the select-all box.
+   */
+  toggleShownOptions(param: ReportParameter, checked: boolean) {
+    const control = this.reportForm.get(param.name);
+    const chosen: any[] = control.value || [];
+    const shown = (this.shownOptions[param.name] || []).map((option: SelectOption) => option.id);
+    control.setValue(
+      checked ? chosen.concat(shown.filter((id) => !chosen.includes(id))) : chosen.filter((id) => !shown.includes(id))
+    );
+  }
+
+  /**
+   * Text in a closed multi-select: the option's name when one is chosen, otherwise how many are.
+   * @param {ReportParameter} param Multi-select parameter.
+   */
+  multiSelectSummary(param: ReportParameter): string {
+    const chosen: any[] = this.reportForm.get(param.name)?.value || [];
+    if (chosen.length === 1) {
+      const option = param.selectOptions.find((entry: SelectOption) => entry.id === chosen[0]);
+      return option ? option.name : '';
+    }
+    return `${chosen.length} ${this.translateService.instant('labels.text.selected')}`;
   }
 
   /**
@@ -341,6 +418,10 @@ export class RunReportComponent implements OnInit {
           break;
         case 'select':
           formattedResponse[newKey] = (value as { id: string | number })['id'];
+          break;
+        case 'multiselect':
+          // the report SQL reads the chosen ids as one comma-separated list
+          formattedResponse[newKey] = (value as (string | number)[]).join(',');
           break;
         case 'date':
           if (this.isTableReport()) {

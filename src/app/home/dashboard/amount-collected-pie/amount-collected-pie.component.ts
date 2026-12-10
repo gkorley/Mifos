@@ -23,7 +23,6 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { NgStyle } from '@angular/common';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
-// Register Chart.js components
 Chart.register(...registerables);
 
 /**
@@ -46,39 +45,29 @@ export class AmountCollectedPieComponent implements OnInit {
   private themingService = inject(ThemingService);
   private destroyRef = inject(DestroyRef);
 
-  /** Current theme */
   private currentTheme = 'light-theme';
 
-  /** Static Form control for office Id */
   officeId = new UntypedFormControl();
-  /** Office Data */
   officeData: any;
-  /** Chart.js chart */
   chart: any;
-  /** Substitute for resolver */
   hideOutput = true;
-  /** Shows fallback element */
   showFallback = false;
 
-  /**
-   * Fetches offices data from `resolve`.
-   * @param {HomeService} homeService Home Service.
-   * @param {ActivatedRoute} route Activated Route.
-   */
   constructor() {
     this.route.data.subscribe((data: { offices: any }) => {
       this.officeData = data.offices;
     });
   }
 
-  /**
-   * Sets the pie chart
-   * Initialize with office Id 1 for better UX.
-   */
   ngOnInit() {
-    this.getChartData();
-    this.officeId.patchValue(1);
-    // Subscribe to theme changes to update chart legend colors
+    this.officeId.patchValue(1, { emitEvent: false });
+
+    this.loadData(1);
+
+    this.officeId.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((value: number) => {
+      this.loadData(value);
+    });
+
     this.themingService.theme.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((theme) => {
       this.currentTheme = theme;
       if (this.chart) {
@@ -87,30 +76,35 @@ export class AmountCollectedPieComponent implements OnInit {
     });
   }
 
-  /**
-   * Subscribes to value changes of office Id fetches chart data accordingly.
-   */
-  getChartData() {
-    this.officeId.valueChanges.subscribe((value: number) => {
-      this.homeService.getCollectedAmount(value).subscribe((response: any) => {
-        const data = Object.entries(response[0]).map((entry) => entry[1]);
-        if (!(data[0] === 0 && data[1] === 0)) {
-          this.setChart(data);
-          this.hideOutput = false;
-          this.showFallback = false;
-        } else {
+  loadData(officeId: number) {
+    // cancelled on leaving the dashboard: a late answer would draw on a destroyed canvas (console error)
+    this.homeService
+      .getCollectedAmount(officeId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (response: any) => {
+          if (!response?.[0]) {
+            this.showFallback = true;
+            this.hideOutput = true;
+            return;
+          }
+          const data = Object.entries(response[0]).map((entry) => entry[1]) as number[];
+          if (data[0] === 0 && data[1] === 0) {
+            this.showFallback = true;
+            this.hideOutput = true;
+          } else {
+            this.setChart(data);
+            this.showFallback = false;
+            this.hideOutput = false;
+          }
+        },
+        error: () => {
           this.showFallback = true;
           this.hideOutput = true;
         }
       });
-    });
   }
 
-  /**
-   * Creates an instance of Chart.js pie chart
-   * Refer: https://www.chartjs.org/docs/latest/charts/doughnut.html for configuration details.
-   * @param {any} data Chart Data.
-   */
   setChart(data: any) {
     const legendColor = this.getLegendColor();
 
@@ -125,26 +119,32 @@ export class AmountCollectedPieComponent implements OnInit {
           datasets: [
             {
               backgroundColor: [
-                'dodgerblue',
-                'red'
+                '#e74c3c',
+                '#2980b9'
               ],
-              data: data
+              borderWidth: 0,
+              data
             }
           ]
         },
         options: {
+          cutout: '65%',
           plugins: {
             legend: {
+              position: 'bottom',
               labels: {
-                color: legendColor
+                color: legendColor,
+                usePointStyle: true,
+                padding: 16
               }
+            },
+            tooltip: {
+              backgroundColor: 'rgba(30, 40, 55, 0.92)',
+              padding: 10
             }
           },
           layout: {
-            padding: {
-              top: 10,
-              bottom: 15
-            }
+            padding: { top: 10, bottom: 15 }
           }
         }
       });
@@ -154,19 +154,12 @@ export class AmountCollectedPieComponent implements OnInit {
     }
   }
 
-  /**
-   * Gets the legend color based on the current theme.
-   */
   private getLegendColor(): string {
-    return this.currentTheme === 'dark-theme' ? 'white' : '#666';
+    return this.currentTheme === 'dark-theme' ? '#d0dbe8' : '#555';
   }
 
-  /**
-   * Updates chart colors based on the current theme.
-   */
   updateChartColors() {
     const legendColor = this.getLegendColor();
-
     if (this.chart?.options?.plugins?.legend?.labels) {
       this.chart.options.plugins.legend.labels.color = legendColor;
       this.chart.update();

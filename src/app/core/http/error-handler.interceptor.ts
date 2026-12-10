@@ -45,17 +45,40 @@ export class ErrorHandlerInterceptor implements HttpInterceptor {
    */
   private handleError(response: HttpErrorResponse, request: HttpRequest<any>): Observable<HttpEvent<any>> {
     const status = response.status;
-    let errorMessage = response.error.developerMessage || response.message;
-    if (response.error.errors) {
-      if (response.error.errors[0]) {
-        errorMessage = response.error.errors[0].defaultUserMessage || response.error.errors[0].developerMessage;
+
+    // When responseType is 'arraybuffer' the error body arrives as an ArrayBuffer — decode it first.
+    let errorBody = response.error;
+    if (errorBody instanceof ArrayBuffer) {
+      try {
+        errorBody = JSON.parse(new TextDecoder().decode(errorBody));
+      } catch {
+        errorBody = {};
       }
     }
 
-    const isClientImage404 = status === 404 && request.url.includes('/clients/') && request.url.includes('/images');
+    let errorMessage = errorBody?.developerMessage || response.message;
+    if (errorBody?.errors) {
+      if (errorBody.errors[0]) {
+        errorMessage = errorBody.errors[0].defaultUserMessage || errorBody.errors[0].developerMessage;
+      }
+    }
 
-    if (!environment.production && !isClientImage404) {
+    const isClientImageError =
+      (status === 404 || status === 403) && request.url.includes('/clients/') && request.url.includes('/images');
+
+    if (!environment.production && !isClientImageError) {
       log.error(`Request Error: ${errorMessage}`);
+    }
+
+    if (isClientImageError) {
+      return EMPTY;
+    }
+
+    // Fineract returns 403 with a credentials body (shouldRenewPassword: true) for the
+    // /authentication endpoint — let the AuthenticationService catchError handle it.
+    const isAuthEndpoint = request.url.includes('/authentication');
+    if (isAuthEndpoint && (status === 401 || status === 403)) {
+      throw response;
     }
 
     if (status === 401 || (environment.oauth.enabled && status === 400)) {
@@ -73,17 +96,15 @@ export class ErrorHandlerInterceptor implements HttpInterceptor {
         message: errorMessage || 'You are not authorized for this request!'
       });
     } else if (status === 404) {
-      // Check if this is an image request that should be silently handled (client profile image)
-      if (isClientImage404) {
-        // Don't show alerts for missing client images
-        // This is an expected condition, not an error
-        return EMPTY;
-      } else {
-        this.alertService.alert({
-          type: this.translate.instant('error.resource.not.found'),
-          message: errorMessage || 'Resource does not exist!'
-        });
-      }
+      this.alertService.alert({
+        type: this.translate.instant('error.resource.not.found'),
+        message: errorMessage || 'Resource does not exist!'
+      });
+    } else if (status === 413) {
+      this.alertService.alert({
+        type: 'File Too Large',
+        message: 'The file you are trying to upload is too large. Please use a smaller file (max 20MB) and try again.'
+      });
     } else if (status === 500) {
       this.alertService.alert({
         type: 'Internal Server Error',

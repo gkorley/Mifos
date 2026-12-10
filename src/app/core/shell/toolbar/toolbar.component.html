@@ -186,6 +186,9 @@
   <button mat-menu-item [routerLink]="['/appusers']" tabindex="0" *mifosxHasPermission="'READ_USER'">
     {{ 'labels.menus.Users' | translate }}
   </button>
+  <button mat-menu-item [routerLink]="['/self-service']" tabindex="0" *mifosxHasPermission="'READ_USER'">
+    {{ 'labels.menus.Self Service' | translate }}
+  </button>
   <button mat-menu-item [routerLink]="['/organization']" tabindex="0" *mifosxHasPermission="'READ_OFFICE'">
     {{ 'labels.menus.Organization' | translate }}
   </button>
@@ -220,6 +223,14 @@
     </mat-icon>
     <span>{{ 'labels.menus.Settings' | translate }}</span>
   </button>
+  @for (tenant of tenantContext.otherTenants; track tenant) {
+    <button mat-menu-item (click)="switchTenant(tenant)" class="switch-tenant" tabindex="0">
+      <mat-icon>
+        <fa-icon icon="random" size="sm"></fa-icon>
+      </mat-icon>
+      <span>{{ 'labels.menus.Switch to' | translate }} {{ tenantContext.label(tenant) }}</span>
+    </button>
+  }
   <button mat-menu-item (click)="logout()" id="logout" tabindex="0">
     <mat-icon>
       <fa-icon icon="sign-out-alt" size="sm"></fa-icon>

@@ -5,7 +5,16 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
-import { Component, Input, Output, EventEmitter, CUSTOM_ELEMENTS_SCHEMA, ViewEncapsulation } from '@angular/core';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  CUSTOM_ELEMENTS_SCHEMA,
+  ViewEncapsulation,
+  ElementRef,
+  inject
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 // Import Material Web Components
@@ -122,12 +131,34 @@ export class M3ButtonComponent {
    */
   @Output() clicked = new EventEmitter<Event>();
 
+  private hostRef = inject(ElementRef<HTMLElement>);
+
   /**
-   * Handle button click
+   * Handle button click.
+   *
+   * Material Web custom-element buttons are not always treated as form submitters
+   * by Angular forms — when type="submit" we explicitly request submission on the
+   * nearest enclosing form so that (ngSubmit) handlers fire as expected.
    */
   onClick(event: Event): void {
-    if (!this.disabled) {
-      this.clicked.emit(event);
+    if (this.disabled) {
+      return;
+    }
+    this.clicked.emit(event);
+    if (this.type === 'submit') {
+      const host = this.hostRef.nativeElement as HTMLElement;
+      const form = host.closest('form');
+      if (form && !event.defaultPrevented) {
+        if (typeof form.requestSubmit === 'function') {
+          form.requestSubmit();
+        } else {
+          form.submit();
+        }
+      }
+    } else if (this.type === 'reset') {
+      const host = this.hostRef.nativeElement as HTMLElement;
+      const form = host.closest('form');
+      form?.reset();
     }
   }
 

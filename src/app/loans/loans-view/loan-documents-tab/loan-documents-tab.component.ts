@@ -11,7 +11,6 @@ import { Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
 /** Custom Services */
-import { environment } from '../../../../environments/environment';
 import { LoansService } from 'app/loans/loans.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { EntityDocumentsTabComponent } from '../../../shared/tabs/entity-documents-tab/entity-documents-tab.component';
@@ -67,7 +66,7 @@ export class LoanDocumentsTabComponent implements OnInit {
         '/documents/' +
         ele.id +
         '/attachment?tenantIdentifier=' +
-        environment.fineractPlatformTenantId;
+        this.settingsService.tenantIdentifier;
       if (ele.fileName) {
         if (
           ele.fileName.toLowerCase().indexOf('.jpg') !== -1 ||

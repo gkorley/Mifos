@@ -25,6 +25,7 @@ import { clientParameterLabels, loanParameterLabels, repaymentParameterLabels } 
 import { TemplatesService } from '../templates.service';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { ThemingService } from 'app/shared/theme-toggle/theming.service';
+import { SettingsService } from 'app/settings/settings.service';
 import { EditorComponent, EditorModule, TINYMCE_SCRIPT_SRC } from '@tinymce/tinymce-angular';
 import {
   MatAccordion,
@@ -64,6 +65,7 @@ export class CreateEditComponent implements OnInit {
   private templateService = inject(TemplatesService);
   private themingService = inject(ThemingService);
   private destroyRef = inject(DestroyRef);
+  private settingsService = inject(SettingsService);
 
   themeKey = 'light';
 
@@ -194,7 +196,7 @@ export class CreateEditComponent implements OnInit {
    * Subscribe to value changes of entity to set default mapper.
    */
   buildDependencies() {
-    const tenantIdentifier = 'default'; // update once global settings are setup.
+    const tenantIdentifier = this.settingsService.tenantIdentifier;
     this.templateForm
       .get('entity')
       .valueChanges.pipe(takeUntilDestroyed(this.destroyRef))

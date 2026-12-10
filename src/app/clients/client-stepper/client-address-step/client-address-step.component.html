@@ -56,6 +56,9 @@
             @if (isFieldEnabled('city')) {
               <span>{{ 'labels.inputs.City' | translate }} : {{ address.city }}<br /></span>
             }
+            @if (isFieldEnabled('countyDistrict')) {
+              <span>{{ 'labels.inputs.Country District' | translate }} : {{ address.countyDistrict }}<br /></span>
+            }
             @if (isFieldEnabled('stateProvinceId')) {
               <span
                 >{{ 'labels.inputs.State / Province' | translate }} :

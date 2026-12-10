@@ -23,6 +23,7 @@
   window['env']['fineractPlatformTenantId'] = '$FINERACT_PLATFORM_TENANT_IDENTIFIER';
 
   window['env']['fineractPlatformTenantIds'] = '$FINERACT_PLATFORM_TENANTS_IDENTIFIER';
+  window['env']['fineractPlatformTenantLabels'] = '$FINERACT_PLATFORM_TENANT_LABELS';
 
   window['env']['tenantLogoUrl'] = '$TENANT_LOGO_URL';
   window['env']['tenantLogoUrlDark'] = '$TENANT_LOGO_URL_DARK';

@@ -50,6 +50,8 @@ import { NotificationsTrayComponent as NotificationsTrayComponent_1 } from '../.
 import { ThemeToggleComponent } from '../../../shared/theme-toggle/theme-toggle.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { DocumentationLinksService } from 'app/shared/services/documentation-links.service';
+import { TenantContextService } from 'app/core/tenant/tenant-context.service';
+import { SettingsService } from 'app/settings/settings.service';
 
 /**
  * Toolbar component.
@@ -83,6 +85,8 @@ export class ToolbarComponent implements OnInit, AfterViewInit, AfterContentChec
   private dialog = inject(MatDialog);
   private changeDetector = inject(ChangeDetectorRef);
   private documentationLinks = inject(DocumentationLinksService);
+  private settingsService = inject(SettingsService);
+  tenantContext = inject(TenantContextService);
 
   /* Reference of institution */
   @ViewChild('institution') institution: ElementRef<any>;
@@ -148,6 +152,25 @@ export class ToolbarComponent implements OnInit, AfterViewInit, AfterContentChec
         take(1),
         catchError(() => of(void 0)),
         finalize(() => this.router.navigate(['/login'], { replaceUrl: true }))
+      )
+      .subscribe();
+  }
+
+  /**
+   * Switches tenant: signs out of the current tenant, then opens the login page with the chosen tenant selected.
+   * Each tenant has its own users and data, so there is no in-session switch.
+   */
+  switchTenant(tenant: string) {
+    this.authenticationService
+      .logout()
+      .pipe(
+        take(1),
+        catchError(() => of(void 0)),
+        finalize(() => {
+          this.settingsService.setTenantIdentifier(tenant);
+          this.tenantContext.applyBodyMarker();
+          this.router.navigate(['/login'], { replaceUrl: true });
+        })
       )
       .subscribe();
   }

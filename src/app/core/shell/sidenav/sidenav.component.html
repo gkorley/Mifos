@@ -15,8 +15,7 @@
   <div class="navigation-panel layout-column">
     <!-- TODO: Allow customization by organization -->
     <div class="app-brand" [routerLink]="['/home']">
-      <img src="assets/images/MifosX_logo.png" alt="app-logo" class="app-logo" />
-      <span #logo class="app-logo-text text-muted">{{ 'APP_NAME' | translate }}</span>
+      <img src="assets/images/bim-logo.jpg" alt="BIM Micro-Finance" class="app-logo" />
     </div>
 
     <div class="app-user">
@@ -79,6 +78,19 @@
             <fa-icon icon="tachometer-alt" size="sm"></fa-icon>
           </mat-icon>
           <a matLine #dashboard>{{ 'labels.menus.Dashboard' | translate }}</a>
+        </mat-list-item>
+        <mat-list-item
+          [routerLink]="['/loans-due-repayments']"
+          [matTooltipPosition]="tooltipPosition"
+          matTooltip="{{ 'tooltips.Loans Due and Repayments' | translate }}"
+          routerLinkActive="active-menu"
+          [routerLinkActiveOptions]="{ exact: false }"
+          *mifosxHasPermission="'READ_Loans Due By Date'"
+        >
+          <mat-icon matListIcon>
+            <fa-icon icon="calendar-check" size="sm"></fa-icon>
+          </mat-icon>
+          <a matLine>{{ 'labels.menus.Loans Due and Repayments' | translate }}</a>
         </mat-list-item>
         <mat-list-item
           [routerLink]="['/navigation']"
@@ -196,6 +208,19 @@
             <fa-icon icon="sitemap" size="sm"></fa-icon>
           </mat-icon>
           <a matLine #chartOfAccounts>{{ 'labels.menus.Chart of Accounts' | translate }}</a>
+        </mat-list-item>
+        <mat-list-item
+          [routerLink]="['/self-service']"
+          [matTooltipPosition]="tooltipPosition"
+          matTooltip="{{ 'tooltips.Self Service' | translate }}"
+          routerLinkActive="active-menu"
+          [routerLinkActiveOptions]="{ exact: false }"
+          *mifosxHasPermission="'READ_USER'"
+        >
+          <mat-icon matListIcon>
+            <fa-icon icon="mobile-alt" size="sm"></fa-icon>
+          </mat-icon>
+          <a matLine>{{ 'labels.menus.Self Service' | translate }}</a>
         </mat-list-item>
         <mat-list-item
           (click)="showKeyboardShortcuts()"

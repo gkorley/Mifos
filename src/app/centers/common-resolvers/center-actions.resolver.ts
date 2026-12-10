@@ -15,6 +15,7 @@ import { Observable } from 'rxjs';
 
 /** Custom Services */
 import { CentersService } from '../centers.service';
+import { SettingsService } from 'app/settings/settings.service';
 
 /**
  * Group Actions data resolver.
@@ -22,6 +23,7 @@ import { CentersService } from '../centers.service';
 @Injectable()
 export class CenterActionsResolver {
   private centersService = inject(CentersService);
+  private settingsService = inject(SettingsService);
 
   /**
    * Returns the Centers account actions data.
@@ -45,7 +47,12 @@ export class CenterActionsResolver {
         const calendarId = route.queryParamMap.get('calendarId');
         return this.centersService.getCalendarAndTemplate(centerId, calendarId);
       case 'Staff Assignment History':
-        return this.centersService.getStaffAssignmentHistoryData('Staff Assignment History', centerId, 'default', 'en');
+        return this.centersService.getStaffAssignmentHistoryData(
+          'Staff Assignment History',
+          centerId,
+          this.settingsService.tenantIdentifier,
+          'en'
+        );
       default:
         return undefined;
     }

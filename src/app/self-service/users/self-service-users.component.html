@@ -1,0 +1,56 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="container m-b-20 layout-row align-end gap-20px">
+  <mat-form-field class="flex-48">
+    <mat-label>{{ 'labels.inputs.Filter' | translate }}</mat-label>
+    <input matInput (keyup)="applyFilter($any($event.target).value)" />
+  </mat-form-field>
+  <div class="flex-48 layout-align-end">
+    <a mat-raised-button color="primary" [routerLink]="['create']" *mifosxHasPermission="'CREATE_USER'">
+      <i class="fa fa-plus mr-1"></i>{{ 'labels.buttons.Create Self Service User' | translate }}
+    </a>
+  </div>
+</div>
+
+<div class="container mat-elevation-z8">
+  <mat-table [dataSource]="dataSource" matSort>
+    <ng-container matColumnDef="username">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Username' | translate }}</mat-header-cell>
+      <mat-cell *matCellDef="let user">{{ user.username }}</mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="firstname">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.First Name' | translate }}</mat-header-cell>
+      <mat-cell *matCellDef="let user">{{ user.firstname }}</mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="lastname">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Last Name' | translate }}</mat-header-cell>
+      <mat-cell *matCellDef="let user">{{ user.lastname }}</mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="email">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Email' | translate }}</mat-header-cell>
+      <mat-cell *matCellDef="let user">{{ user.email }}</mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="officeName">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Office' | translate }}</mat-header-cell>
+      <mat-cell *matCellDef="let user">{{ user.officeName }}</mat-cell>
+    </ng-container>
+
+    <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+    <mat-row
+      *matRowDef="let row; columns: displayedColumns"
+      class="select-row"
+      (click)="navigateToUser(row.id)"
+    ></mat-row>
+  </mat-table>
+  <mat-paginator [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mat-paginator>
+</div>

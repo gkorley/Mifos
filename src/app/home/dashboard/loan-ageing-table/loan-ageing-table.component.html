@@ -1,0 +1,61 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<mat-card class="card">
+  <mat-card-header class="header">
+    <h3 class="flex-100">
+      <fa-icon icon="table"></fa-icon>
+      &nbsp;&nbsp; {{ 'labels.inputs.Loan Ageing Analysis' | translate }}
+    </h3>
+  </mat-card-header>
+
+  <mat-card-content>
+    @if (loading) {
+      <p class="status">—</p>
+    } @else if (loadError) {
+      <p class="status">{{ 'labels.inputs.Loan ageing data could not be loaded' | translate }}</p>
+    } @else {
+      <div class="table-wrap">
+        <table mat-table [dataSource]="rows" class="ageing-table">
+          <ng-container matColumnDef="bucket">
+            <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Days Past Due' | translate }}</th>
+            <td mat-cell *matCellDef="let row">
+              <span class="bucket-dot" [style.background-color]="row.color"></span>
+              {{ row.bucket }}
+            </td>
+            <td mat-footer-cell *matFooterCellDef>{{ 'labels.inputs.Total' | translate }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="loans">
+            <th mat-header-cell *matHeaderCellDef class="num">{{ 'labels.inputs.Number of Loans' | translate }}</th>
+            <td mat-cell *matCellDef="let row" class="num">{{ row.loans | number }}</td>
+            <td mat-footer-cell *matFooterCellDef class="num">{{ totalLoans | number }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="outstanding">
+            <th mat-header-cell *matHeaderCellDef class="num">
+              {{ 'labels.inputs.Principal Outstanding (GHS)' | translate }}
+            </th>
+            <td mat-cell *matCellDef="let row" class="num">{{ row.outstanding | number: '1.2-2' }}</td>
+            <td mat-footer-cell *matFooterCellDef class="num">{{ totalOutstanding | number: '1.2-2' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="share">
+            <th mat-header-cell *matHeaderCellDef class="num">{{ 'labels.inputs.% of Portfolio' | translate }}</th>
+            <td mat-cell *matCellDef="let row" class="num">{{ row.share | percent: '1.1-1' }}</td>
+            <td mat-footer-cell *matFooterCellDef class="num">{{ (totalOutstanding ? 1 : 0) | percent: '1.1-1' }}</td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+          <tr mat-footer-row *matFooterRowDef="displayedColumns"></tr>
+        </table>
+      </div>
+    }
+  </mat-card-content>
+</mat-card>

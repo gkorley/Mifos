@@ -16,9 +16,7 @@ import { Route } from '../core/route/route.service';
 /** Custom Components */
 import { HomeComponent } from './home.component';
 import { DashboardComponent } from './dashboard/dashboard.component';
-
-/** Custom Resolvers */
-import { OfficesResolver } from '../accounting/common-resolvers/offices.resolver';
+import { LoansDueRepaymentsComponent } from './loans-due-repayments/loans-due-repayments.component';
 
 /** Home and Dashboard Routes */
 const routes: Routes = [
@@ -36,10 +34,12 @@ const routes: Routes = [
     {
       path: 'dashboard',
       component: DashboardComponent,
-      data: { title: 'Dashboard', breadcrumb: 'Dashboard' },
-      resolve: {
-        offices: OfficesResolver
-      }
+      data: { title: 'Dashboard', breadcrumb: 'Dashboard' }
+    },
+    {
+      path: 'loans-due-repayments',
+      component: LoansDueRepaymentsComponent,
+      data: { title: 'Loans Due & Repayments', breadcrumb: 'Loans Due & Repayments' }
     }
   ])
 ];
@@ -51,7 +51,6 @@ const routes: Routes = [
  */
 @NgModule({
   imports: [RouterModule.forChild(routes)],
-  exports: [RouterModule],
-  providers: [OfficesResolver]
+  exports: [RouterModule]
 })
 export class HomeRoutingModule {}

@@ -6,39 +6,151 @@
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
 
-<div class="container">
-  <mat-card class="card layout-column gap-40px">
-    <div class="layout-row search">
+<div class="dashboard-container">
+  <!-- Header -->
+  <div class="dashboard-header">
+    <div class="header-left">
+      <fa-icon icon="tachometer-alt" class="header-icon"></fa-icon>
+      <div>
+        <h1 class="dashboard-title">{{ 'labels.heading.Dashboard' | translate }}</h1>
+        @if (username) {
+          <p class="dashboard-subtitle">
+            {{ 'labels.text.Welcome' | translate }}, <strong>{{ username }}</strong>
+          </p>
+        }
+      </div>
+    </div>
+    <div class="header-right">
+      <mat-form-field appearance="outline" class="search-field">
+        <mat-label>{{ 'labels.placeholders.Search Activity' | translate }}</mat-label>
+        <input matInput [matAutocomplete]="activitySearch" [formControl]="searchText" />
+      </mat-form-field>
+      <mat-autocomplete #activitySearch="matAutocomplete">
+        @for (activity of filteredActivities | async; track activity) {
+          <mat-option [routerLink]="activity.path">
+            <span>{{ activity.activity }}</span>
+          </mat-option>
+        }
+      </mat-autocomplete>
+    </div>
+  </div>
+
+  <!-- KPI Summary Cards -->
+  <div class="kpi-row">
+    <mat-card class="kpi-card kpi-blue">
       <mat-card-content>
-        <mat-form-field>
-          <mat-label>{{ 'labels.placeholders.Search Activity' | translate }}</mat-label>
-          <input matInput [matAutocomplete]="activitySearch" [formControl]="searchText" />
-        </mat-form-field>
-
-        <mat-autocomplete #activitySearch="matAutocomplete">
-          @for (activity of filteredActivities | async; track activity) {
-            <mat-option [routerLink]="activity.path">
-              <span>{{ activity.activity }}</span>
-            </mat-option>
+        <div class="kpi-icon-wrap">
+          <fa-icon icon="users"></fa-icon>
+        </div>
+        <div class="kpi-info">
+          <span class="kpi-label">{{ 'labels.inputs.Number of Loan Clients' | translate }}</span>
+          @if (kpiLoading) {
+            <span class="kpi-value kpi-loading">—</span>
+          } @else {
+            <span class="kpi-value">{{ kpiData.numberOfLoanClients | number }}</span>
           }
-        </mat-autocomplete>
+        </div>
       </mat-card-content>
-    </div>
+    </mat-card>
 
-    <div class="layout-row top-card">
-      <div class="trends-bar">
-        <mifosx-client-trends-bar></mifosx-client-trends-bar>
-      </div>
-    </div>
+    <mat-card class="kpi-card kpi-teal">
+      <mat-card-content>
+        <div class="kpi-icon-wrap">
+          <fa-icon icon="wallet"></fa-icon>
+        </div>
+        <div class="kpi-info">
+          <span class="kpi-label">{{ 'labels.inputs.Loan Portfolio Balance' | translate }}</span>
+          @if (kpiLoading) {
+            <span class="kpi-value kpi-loading">—</span>
+          } @else {
+            <span class="kpi-value">{{ kpiData.loanPortfolioBalance | currency: 'GHS' : 'symbol' : '1.0-0' }}</span>
+          }
+        </div>
+      </mat-card-content>
+    </mat-card>
 
-    <div class="layout-row bottom-card">
-      <div class="amount-disbursed">
-        <mifosx-amount-disbursed-pie></mifosx-amount-disbursed-pie>
-      </div>
+    <mat-card class="kpi-card kpi-green">
+      <mat-card-content>
+        <div class="kpi-icon-wrap">
+          <fa-icon icon="user-check"></fa-icon>
+        </div>
+        <div class="kpi-info">
+          <span class="kpi-label">{{ 'labels.inputs.Active Loan Clients' | translate }}</span>
+          @if (kpiLoading) {
+            <span class="kpi-value kpi-loading">—</span>
+          } @else {
+            <span class="kpi-value">{{ kpiData.activeLoanClients | number }}</span>
+          }
+        </div>
+      </mat-card-content>
+    </mat-card>
 
-      <div class="amount-collected">
-        <mifosx-amount-collected-pie></mifosx-amount-collected-pie>
-      </div>
+    <mat-card
+      class="kpi-card kpi-orange kpi-link"
+      [routerLink]="['/loans-due-repayments']"
+      [matTooltip]="'tooltips.Loans Due and Repayments' | translate"
+    >
+      <mat-card-content>
+        <div class="kpi-icon-wrap">
+          <fa-icon icon="calendar-day"></fa-icon>
+        </div>
+        <div class="kpi-info">
+          <span class="kpi-label">{{ 'labels.inputs.Loans Due (Today / Week)' | translate }}</span>
+          @if (kpiLoading) {
+            <span class="kpi-value kpi-loading">—</span>
+          } @else {
+            <span class="kpi-value"
+              >{{ kpiData.loansDueToday | number }} / {{ kpiData.loansDueThisWeek | number }}</span
+            >
+          }
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="kpi-card kpi-green">
+      <mat-card-content>
+        <div class="kpi-icon-wrap">
+          <fa-icon icon="check-circle"></fa-icon>
+        </div>
+        <div class="kpi-info">
+          <span class="kpi-label">{{ 'labels.inputs.Loans in Good Standing' | translate }}</span>
+          @if (kpiLoading) {
+            <span class="kpi-value kpi-loading">—</span>
+          } @else {
+            <span class="kpi-value">{{ kpiData.loansInGoodStanding | number }}</span>
+          }
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="kpi-card kpi-red">
+      <mat-card-content>
+        <div class="kpi-icon-wrap">
+          <fa-icon icon="exclamation-circle"></fa-icon>
+        </div>
+        <div class="kpi-info">
+          <span class="kpi-label">{{ 'labels.inputs.Past Due Loans' | translate }}</span>
+          @if (kpiLoading) {
+            <span class="kpi-value kpi-loading">—</span>
+          } @else {
+            <span class="kpi-value">{{ kpiData.pastDueLoans | number }}</span>
+          }
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Charts Section -->
+  <mifosx-loan-ageing-table></mifosx-loan-ageing-table>
+
+  <mifosx-client-trends-bar></mifosx-client-trends-bar>
+
+  <div class="chart-row">
+    <div class="chart-half">
+      <mifosx-amount-disbursed-pie></mifosx-amount-disbursed-pie>
     </div>
-  </mat-card>
+    <div class="chart-half">
+      <mifosx-amount-collected-pie></mifosx-amount-collected-pie>
+    </div>
+  </div>
 </div>

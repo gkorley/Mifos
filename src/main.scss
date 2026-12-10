@@ -50,16 +50,16 @@
     transition: background-color 0.2s ease;
 
     &:hover {
-      background-color: #1074b914;
+      background-color: #00427e14;
     }
 
     &.mat-mdc-option-active {
-      background-color: #1074b91f;
+      background-color: #00427e1f;
     }
 
     &.mdc-list-item--selected {
-      background-color: #1074b91f;
-      color: var(--md-sys-color-primary, #1074b9);
+      background-color: #00427e1f;
+      color: var(--md-sys-color-primary, #00427e);
       font-weight: 500;
     }
 
@@ -899,4 +899,9 @@ mat-card {
     /* stylelint-disable-next-line unit-allowed-list */
     margin: 1.5cm;
   }
+}
+
+// While a non-live tenant (e.g. the sandbox) is active, recolour the toolbar so it can never be mistaken for live.
+body.non-live-tenant #mifosx-toolbar {
+  background-color: #b45309 !important;
 }

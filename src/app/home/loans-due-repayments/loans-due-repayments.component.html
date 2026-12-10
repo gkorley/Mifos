@@ -1,0 +1,395 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="ldr-container">
+  <!-- Header: title + date navigation -->
+  <div class="ldr-header">
+    <div class="header-left">
+      <fa-icon icon="calendar-check" class="header-icon"></fa-icon>
+      <div>
+        <h1 class="ldr-title">{{ 'labels.heading.Loans Due and Repayments' | translate }}</h1>
+        <p class="ldr-subtitle">
+          {{ 'labels.text.Instalments falling due and repayments received on the selected date' | translate }}
+        </p>
+      </div>
+    </div>
+
+    <div class="date-nav">
+      <button
+        mat-icon-button
+        type="button"
+        (click)="shiftDay(-1)"
+        [matTooltip]="'labels.buttons.Previous day' | translate"
+        [attr.aria-label]="'labels.buttons.Previous day' | translate"
+      >
+        <fa-icon icon="chevron-left"></fa-icon>
+      </button>
+      <mat-form-field appearance="outline" class="date-field" subscriptSizing="dynamic">
+        <mat-label>{{ 'labels.inputs.Date' | translate }}</mat-label>
+        <input matInput [matDatepicker]="datePicker" [formControl]="dateControl" (click)="datePicker.open()" />
+        <mat-datepicker-toggle matSuffix [for]="datePicker"></mat-datepicker-toggle>
+        <mat-datepicker #datePicker></mat-datepicker>
+      </mat-form-field>
+      <button
+        mat-icon-button
+        type="button"
+        (click)="shiftDay(1)"
+        [matTooltip]="'labels.buttons.Next day' | translate"
+        [attr.aria-label]="'labels.buttons.Next day' | translate"
+      >
+        <fa-icon icon="chevron-right"></fa-icon>
+      </button>
+      <button mat-stroked-button type="button" (click)="setToday()">{{ 'labels.buttons.Today' | translate }}</button>
+    </div>
+  </div>
+
+  <!-- Filters shared by both lists -->
+  <div class="filters">
+    <mat-form-field appearance="outline" class="filter-search" subscriptSizing="dynamic">
+      <mat-label>{{ 'labels.inputs.Search client, account or product' | translate }}</mat-label>
+      <input matInput [formControl]="searchControl" />
+    </mat-form-field>
+    <mat-form-field appearance="outline" class="filter-officer" subscriptSizing="dynamic">
+      <mat-label>{{ 'labels.inputs.Loan Officer' | translate }}</mat-label>
+      <mat-select [formControl]="officerControl">
+        <mat-option value="">{{ 'labels.inputs.All' | translate }}</mat-option>
+        @for (officer of officers; track officer) {
+          <mat-option [value]="officer">{{ officer }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  <mat-tab-group
+    class="ldr-tabs"
+    [selectedIndex]="tabIndex"
+    (selectedIndexChange)="onTabChange($event)"
+    mat-stretch-tabs="false"
+    animationDuration="0ms"
+  >
+    <!-- ───────────── Loans Due ───────────── -->
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <fa-icon icon="calendar-day" class="m-r-10"></fa-icon>
+        {{ 'labels.heading.Loans Due' | translate }}
+        @if (!dueLoading && !dueError) {
+          <span class="tab-count">{{ dueSummary.instalments }}</span>
+        }
+      </ng-template>
+
+      <div class="tab-body">
+        <div class="kpi-row">
+          <mat-card class="kpi-card kpi-blue">
+            <mat-card-content>
+              <span class="kpi-label">{{ 'labels.inputs.Instalments Due' | translate }}</span>
+              <span class="kpi-value">{{ dueSummary.instalments | number }}</span>
+              <span class="kpi-note">{{ dueSummary.loans | number }} {{ 'labels.text.loans' | translate }}</span>
+            </mat-card-content>
+          </mat-card>
+          <mat-card class="kpi-card kpi-teal">
+            <mat-card-content>
+              <span class="kpi-label">{{ 'labels.inputs.Total Due (GHS)' | translate }}</span>
+              <span class="kpi-value">{{ dueSummary.totalDue | number: '1.2-2' }}</span>
+            </mat-card-content>
+          </mat-card>
+          <mat-card class="kpi-card kpi-green">
+            <mat-card-content>
+              <span class="kpi-label">{{ 'labels.inputs.Paid (GHS)' | translate }}</span>
+              <span class="kpi-value">{{ dueSummary.paid | number: '1.2-2' }}</span>
+            </mat-card-content>
+          </mat-card>
+          <mat-card class="kpi-card kpi-red">
+            <mat-card-content>
+              <span class="kpi-label">{{ 'labels.inputs.Outstanding (GHS)' | translate }}</span>
+              <span class="kpi-value">{{ dueSummary.outstanding | number: '1.2-2' }}</span>
+            </mat-card-content>
+          </mat-card>
+        </div>
+
+        <div class="toolbar">
+          <div class="status-chips">
+            <button
+              type="button"
+              class="status-chip status-all"
+              [class.selected]="!statusFilter"
+              (click)="toggleStatus('')"
+            >
+              {{ 'labels.inputs.All' | translate }} · {{ dueSummary.instalments }}
+            </button>
+            @for (status of dueStatuses; track status) {
+              @if (dueSummary.byStatus[status]) {
+                <button
+                  type="button"
+                  class="status-chip"
+                  [ngClass]="statusClass(status)"
+                  [class.selected]="statusFilter === status"
+                  (click)="toggleStatus(status)"
+                >
+                  {{ 'labels.inputs.' + status | translate }} · {{ dueSummary.byStatus[status] }}
+                </button>
+              }
+            }
+          </div>
+          <button
+            mat-stroked-button
+            type="button"
+            [disabled]="dueLoading || !dueSource.filteredData.length"
+            (click)="exportDue()"
+          >
+            <fa-icon icon="file-excel" class="m-r-10"></fa-icon>{{ 'labels.buttons.Export to Excel' | translate }}
+          </button>
+        </div>
+
+        @if (dueLoading) {
+          <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+        }
+        @if (dueError) {
+          <p class="message error">{{ dueError | translate }}</p>
+        } @else if (!dueLoading) {
+          <div class="table-wrap mat-elevation-z1">
+            <table mat-table [dataSource]="dueSource" matSort #dueSort="matSort" class="ldr-table">
+              <ng-container matColumnDef="client">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Client' | translate }}</th>
+                <td mat-cell *matCellDef="let row">
+                  <a [routerLink]="['/clients', row.clientId, 'general']">{{ row.client }}</a>
+                  <div class="sub">{{ row.clientNo }}</div>
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="loanAccount">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                  {{ 'labels.inputs.Loan Account' | translate }}
+                </th>
+                <td mat-cell *matCellDef="let row">
+                  <a [routerLink]="['/clients', row.clientId, 'loans-accounts', row.loanId, 'general']">{{
+                    row.loanAccount
+                  }}</a>
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="product">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Product' | translate }}</th>
+                <td mat-cell *matCellDef="let row">{{ row.product }}</td>
+              </ng-container>
+              <ng-container matColumnDef="officer">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                  {{ 'labels.inputs.Loan Officer' | translate }}
+                </th>
+                <td mat-cell *matCellDef="let row">{{ row.officer }}</td>
+              </ng-container>
+              <ng-container matColumnDef="instalment">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header class="num">
+                  {{ 'labels.inputs.Instalment' | translate }}
+                </th>
+                <td mat-cell *matCellDef="let row" class="num">{{ row.instalment }}</td>
+              </ng-container>
+              <ng-container matColumnDef="totalDue">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header class="num">
+                  {{ 'labels.inputs.Total Due' | translate }}
+                </th>
+                <td mat-cell *matCellDef="let row" class="num">{{ row.totalDue | number: '1.2-2' }}</td>
+              </ng-container>
+              <ng-container matColumnDef="paid">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header class="num">
+                  {{ 'labels.inputs.Paid' | translate }}
+                </th>
+                <td mat-cell *matCellDef="let row" class="num">{{ row.paid | number: '1.2-2' }}</td>
+              </ng-container>
+              <ng-container matColumnDef="outstanding">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header class="num">
+                  {{ 'labels.inputs.Outstanding' | translate }}
+                </th>
+                <td mat-cell *matCellDef="let row" class="num">{{ row.outstanding | number: '1.2-2' }}</td>
+              </ng-container>
+              <ng-container matColumnDef="status">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Status' | translate }}</th>
+                <td mat-cell *matCellDef="let row">
+                  <span class="status-pill" [ngClass]="statusClass(row.status)">{{
+                    'labels.inputs.' + row.status | translate
+                  }}</span>
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="daysOverdue">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header class="num">
+                  {{ 'labels.inputs.Days Overdue' | translate }}
+                </th>
+                <td mat-cell *matCellDef="let row" class="num">{{ row.daysOverdue || '' }}</td>
+              </ng-container>
+              <ng-container matColumnDef="mobileNo">
+                <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Mobile No' | translate }}</th>
+                <td mat-cell *matCellDef="let row" class="nowrap">{{ row.mobileNo }}</td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="dueColumns; sticky: true"></tr>
+              <tr mat-row *matRowDef="let row; columns: dueColumns"></tr>
+              <tr class="mat-row" *matNoDataRow>
+                <td class="mat-cell no-data" [attr.colspan]="dueColumns.length">
+                  {{ 'labels.text.No instalments fall due on this date' | translate }}
+                </td>
+              </tr>
+            </table>
+          </div>
+          <mat-paginator #duePaginator [pageSizeOptions]="[25, 50, 100, 500]" showFirstLastButtons></mat-paginator>
+        }
+      </div>
+    </mat-tab>
+
+    <!-- ───────────── Repayments Received ───────────── -->
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <fa-icon icon="receipt" class="m-r-10"></fa-icon>
+        {{ 'labels.heading.Repayments Received' | translate }}
+        @if (!repaymentLoading && !repaymentError) {
+          <span class="tab-count">{{ repaymentSummary.count }}</span>
+        }
+      </ng-template>
+
+      <div class="tab-body">
+        <div class="kpi-row">
+          <mat-card class="kpi-card kpi-blue">
+            <mat-card-content>
+              <span class="kpi-label">{{ 'labels.inputs.Repayments' | translate }}</span>
+              <span class="kpi-value">{{ repaymentSummary.count | number }}</span>
+            </mat-card-content>
+          </mat-card>
+          <mat-card class="kpi-card kpi-green">
+            <mat-card-content>
+              <span class="kpi-label">{{ 'labels.inputs.Total Received (GHS)' | translate }}</span>
+              <span class="kpi-value">{{ repaymentSummary.amount | number: '1.2-2' }}</span>
+            </mat-card-content>
+          </mat-card>
+          <mat-card class="kpi-card kpi-teal">
+            <mat-card-content>
+              <span class="kpi-label">{{ 'labels.inputs.Principal (GHS)' | translate }}</span>
+              <span class="kpi-value">{{ repaymentSummary.principal | number: '1.2-2' }}</span>
+            </mat-card-content>
+          </mat-card>
+          <mat-card class="kpi-card kpi-orange">
+            <mat-card-content>
+              <span class="kpi-label">{{ 'labels.inputs.Interest and Charges (GHS)' | translate }}</span>
+              <span class="kpi-value">{{ repaymentSummary.interestAndCharges | number: '1.2-2' }}</span>
+            </mat-card-content>
+          </mat-card>
+        </div>
+
+        <div class="toolbar">
+          <div class="payment-types">
+            @for (entry of repaymentSummary.byPaymentType; track entry.type) {
+              <span class="payment-type">
+                <strong>{{ entry.type }}</strong> {{ entry.count }} · {{ entry.amount | number: '1.2-2' }}
+              </span>
+            }
+          </div>
+          <button
+            mat-stroked-button
+            type="button"
+            [disabled]="repaymentLoading || !repaymentSource.filteredData.length"
+            (click)="exportRepayments()"
+          >
+            <fa-icon icon="file-excel" class="m-r-10"></fa-icon>{{ 'labels.buttons.Export to Excel' | translate }}
+          </button>
+        </div>
+
+        @if (repaymentLoading) {
+          <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+        }
+        @if (repaymentError) {
+          <p class="message error">{{ repaymentError | translate }}</p>
+        } @else if (!repaymentLoading) {
+          <div class="table-wrap mat-elevation-z1">
+            <table mat-table [dataSource]="repaymentSource" matSort #repaymentSort="matSort" class="ldr-table">
+              <ng-container matColumnDef="postedOn">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                  {{ 'labels.inputs.Posted (GMT)' | translate }}
+                </th>
+                <td mat-cell *matCellDef="let row" class="nowrap">{{ row.postedOn | date: 'dd MMM yyyy HH:mm' }}</td>
+              </ng-container>
+              <ng-container matColumnDef="client">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Client' | translate }}</th>
+                <td mat-cell *matCellDef="let row">
+                  <a [routerLink]="['/clients', row.clientId, 'general']">{{ row.client }}</a>
+                  <div class="sub">{{ row.clientNo }}</div>
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="loanAccount">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                  {{ 'labels.inputs.Loan Account' | translate }}
+                </th>
+                <td mat-cell *matCellDef="let row">
+                  <a [routerLink]="['/clients', row.clientId, 'loans-accounts', row.loanId, 'general']">{{
+                    row.loanAccount
+                  }}</a>
+                  @if (row.type !== 'Repayment') {
+                    <div class="sub">{{ row.type }}</div>
+                  }
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="product">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Product' | translate }}</th>
+                <td mat-cell *matCellDef="let row">{{ row.product }}</td>
+              </ng-container>
+              <ng-container matColumnDef="amount">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header class="num">
+                  {{ 'labels.inputs.Amount' | translate }}
+                </th>
+                <td mat-cell *matCellDef="let row" class="num strong">{{ row.amount | number: '1.2-2' }}</td>
+              </ng-container>
+              <ng-container matColumnDef="principal">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header class="num">
+                  {{ 'labels.inputs.Principal' | translate }}
+                </th>
+                <td mat-cell *matCellDef="let row" class="num">{{ row.principal | number: '1.2-2' }}</td>
+              </ng-container>
+              <ng-container matColumnDef="interest">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header class="num">
+                  {{ 'labels.inputs.Interest' | translate }}
+                </th>
+                <td mat-cell *matCellDef="let row" class="num">{{ row.interest | number: '1.2-2' }}</td>
+              </ng-container>
+              <ng-container matColumnDef="charges">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header class="num">
+                  {{ 'labels.inputs.Fees and Penalties' | translate }}
+                </th>
+                <td mat-cell *matCellDef="let row" class="num">{{ row.charges | number: '1.2-2' }}</td>
+              </ng-container>
+              <ng-container matColumnDef="paymentType">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                  {{ 'labels.inputs.Payment Type' | translate }}
+                </th>
+                <td mat-cell *matCellDef="let row">{{ row.paymentType }}</td>
+              </ng-container>
+              <ng-container matColumnDef="receiptNo">
+                <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Receipt No' | translate }}</th>
+                <td mat-cell *matCellDef="let row">{{ row.receiptNo }}</td>
+              </ng-container>
+              <ng-container matColumnDef="postedBy">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Posted By' | translate }}</th>
+                <td mat-cell *matCellDef="let row">{{ row.postedBy }}</td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="repaymentColumns; sticky: true"></tr>
+              <tr mat-row *matRowDef="let row; columns: repaymentColumns"></tr>
+              <tr class="mat-row" *matNoDataRow>
+                <td class="mat-cell no-data" [attr.colspan]="repaymentColumns.length">
+                  {{ 'labels.text.No repayments were received on this date' | translate }}
+                </td>
+              </tr>
+            </table>
+          </div>
+          <mat-paginator
+            #repaymentPaginator
+            [pageSizeOptions]="[25, 50, 100, 500]"
+            showFirstLastButtons
+          ></mat-paginator>
+        }
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+
+  <p class="footnote">
+    {{ 'labels.text.Same figures as Reports, Loan, Loans Due By Date and Loan Repayments By Date' | translate }}
+  </p>
+</div>

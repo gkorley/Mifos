@@ -10,7 +10,8 @@
 import { Injectable, inject } from '@angular/core';
 
 /** rxjs Imports */
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
+import { timeout, catchError } from 'rxjs/operators';
 
 /** Custom Services */
 import { AccountingService } from '../accounting.service';
@@ -23,10 +24,14 @@ export class OfficesResolver {
   private accountingService = inject(AccountingService);
 
   /**
-   * Returns the offices data.
+   * Returns the offices data, or an empty array if the request fails or exceeds 5 seconds.
+   * Prevents the router from blocking navigation when the backend is slow or unreachable.
    * @returns {Observable<any>}
    */
   resolve(): Observable<any> {
-    return this.accountingService.getOffices();
+    return this.accountingService.getOffices().pipe(
+      timeout(5000),
+      catchError(() => of([]))
+    );
   }
 }

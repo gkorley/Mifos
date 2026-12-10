@@ -13,7 +13,7 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { NgIf, NgFor } from '@angular/common';
 
-import { MatCard, MatCardContent, MatCardActions } from '@angular/material/card';
+import { MatCard, MatCardContent, MatCardActions, MatCardHeader, MatCardTitle } from '@angular/material/card';
 import { MatFormField, MatLabel, MatError, MatSuffix, MatHint } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { MatSelect } from '@angular/material/select';
@@ -38,6 +38,8 @@ export const STANDALONE_SHARED_IMPORTS = [
   MatCard,
   MatCardContent,
   MatCardActions,
+  MatCardHeader,
+  MatCardTitle,
   MatFormField,
   MatLabel,
   MatError,

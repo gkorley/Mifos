@@ -56,5 +56,10 @@ export const frequentActivities: any[] = [
     path: '/templates',
     icon: 'address-card',
     toolTip: 'Templates'
+  },
+  {
+    path: '/self-service/users',
+    icon: 'mobile-alt',
+    toolTip: 'Self Service'
   }
 ];

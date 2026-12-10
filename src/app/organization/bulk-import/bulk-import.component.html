@@ -345,6 +345,27 @@
               </p>
             }
           </mat-list-item>
+
+          <mat-list-item *mifosxHasPermission="'READ_OFFICE'">
+            <mat-icon matListIcon [routerLink]="['Monthly Deductions']">
+              <fa-icon icon="chevron-right" size="sm"></fa-icon>
+            </mat-icon>
+            <h4 matLine [routerLink]="['Monthly Deductions']">{{ 'labels.heading.Monthly Deductions' | translate }}</h4>
+            @if (!arrowBooleans[17]) {
+              <fa-icon (click)="arrowBooleansToggle(17)" icon="arrow-down" size="md"></fa-icon>
+            }
+            @if (arrowBooleans[17]) {
+              <fa-icon (click)="arrowBooleansToggle(17)" icon="arrow-up" size="md"></fa-icon>
+            }
+            @if (arrowBooleans[17]) {
+              <p matLine [routerLink]="['Monthly Deductions']">
+                {{
+                  'labels.text.Download monthly deductions template and upload monthly deductions excel files'
+                    | translate
+                }}
+              </p>
+            }
+          </mat-list-item>
         </mat-nav-list>
       </div>
     </div>

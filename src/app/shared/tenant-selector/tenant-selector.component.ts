@@ -13,6 +13,7 @@ import { AlertService } from 'app/core/alert/alert.service';
 import { MatFormField, MatPrefix, MatLabel } from '@angular/material/form-field';
 import { M3IconComponent } from 'app/shared/m3-ui/m3-icon/m3-icon.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { TenantContextService } from 'app/core/tenant/tenant-context.service';
 
 @Component({
   selector: 'mifosx-tenant-selector',
@@ -27,6 +28,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 export class TenantSelectorComponent implements OnInit {
   private settingsService = inject(SettingsService);
   private alertService = inject(AlertService);
+  tenantContext = inject(TenantContextService);
 
   /** Tenant selector form control. */
   tenantSelector = new UntypedFormControl();
@@ -50,7 +52,7 @@ export class TenantSelectorComponent implements OnInit {
 
   setTenantIdentifier(): void {
     this.settingsService.setTenantIdentifier(this.tenantSelector.value);
-    this.alertService.alert({ type: 'Tenant Changed', message: this.tenantSelector.value });
+    this.alertService.alert({ type: 'Tenant Changed', message: this.tenantContext.label(this.tenantSelector.value) });
   }
 
   allowSelection(): boolean {

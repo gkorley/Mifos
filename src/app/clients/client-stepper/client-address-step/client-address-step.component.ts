@@ -291,7 +291,7 @@ export class ClientAddressStepComponent {
     formfields.push(
       this.isFieldEnabled('countyDistrict')
         ? new InputBase({
-            controlName: 'countryDistrict',
+            controlName: 'countyDistrict',
             label: this.translateService.instant('labels.inputs.Country District'),
             value: address ? address.countyDistrict : '',
             type: 'text',

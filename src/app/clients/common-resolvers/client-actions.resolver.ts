@@ -16,6 +16,7 @@ import { Observable } from 'rxjs';
 /** Custom Services */
 import { ClientsService } from '../clients.service';
 import { ProductsService } from 'app/products/products.service';
+import { UsersService } from 'app/users/users.service';
 
 /**
  * Client Actions data resolver.
@@ -24,6 +25,7 @@ import { ProductsService } from 'app/products/products.service';
 export class ClientActionsResolver {
   private clientsService = inject(ClientsService);
   private productsService = inject(ProductsService);
+  private usersService = inject(UsersService);
 
   /**
    * Returns the clients actions data.
@@ -55,6 +57,8 @@ export class ClientActionsResolver {
       case 'Assign Staff':
       case 'Update Default Savings':
         return this.clientsService.getClientDataAndTemplate(clientId);
+      case 'Create Self Service User':
+        return this.usersService.getUsersTemplate();
       case 'Undo Transfer':
       case 'Accept Transfer':
       case 'Reject Transfer':

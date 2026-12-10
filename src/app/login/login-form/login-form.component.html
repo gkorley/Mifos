@@ -68,18 +68,18 @@
       }
 
       <!-- Submit Button -->
-      <mifosx-m3-button
-        variant="filled"
+      <button
+        mat-flat-button
+        color="primary"
         type="submit"
         class="login-submit-button"
         [disabled]="!loginForm.valid || loading"
-        [fullWidth]="true"
-        [label]="(loading ? 'labels.buttons.Signing in...' : 'labels.buttons.Login') | translate"
       >
+        {{ (loading ? 'labels.buttons.Signing in...' : 'labels.buttons.Login') | translate }}
         @if (loading) {
           <mat-spinner [diameter]="20" class="button-spinner"></mat-spinner>
         }
-      </mifosx-m3-button>
+      </button>
     </form>
   </div>
 }

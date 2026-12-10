@@ -10,10 +10,12 @@ import { Component, OnInit, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthenticationService } from '../../core/authentication/authentication.service';
 import { AlertService } from '../../core/alert/alert.service';
+import { BimLoaderComponent } from '../../shared/bim-loader/bim-loader.component';
 
 @Component({
   selector: 'mifosx-callback',
-  templateUrl: './callback.component.html'
+  templateUrl: './callback.component.html',
+  imports: [BimLoaderComponent]
 })
 export class CallbackComponent implements OnInit {
   private router = inject(Router);

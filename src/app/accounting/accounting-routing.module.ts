@@ -19,6 +19,7 @@ import { Route } from '../core/route/route.service';
 import { AccountingComponent } from './accounting.component';
 import { FrequentPostingsComponent } from './frequent-postings/frequent-postings.component';
 import { CreateJournalEntryComponent } from './create-journal-entry/create-journal-entry.component';
+import { CreateMultiJournalEntryComponent } from './create-multi-journal-entry/create-multi-journal-entry.component';
 import { SearchJournalEntryComponent } from './search-journal-entry/search-journal-entry.component';
 import { FinancialActivityMappingsComponent } from './financial-activity-mappings/financial-activity-mappings.component';
 import { CreateFinancialActivityMappingComponent } from './financial-activity-mappings/create-financial-activity-mapping/create-financial-activity-mapping.component';
@@ -116,6 +117,17 @@ const routes: Routes = [
                 paymentTypes: PaymentTypesResolver,
                 glAccounts: GlAccountsResolver,
                 globalConfig: ExternalAssetConfigurationResolver
+              }
+            },
+            {
+              path: 'create-multiple',
+              component: CreateMultiJournalEntryComponent,
+              data: { title: 'Create Multi-line Journal Entry', breadcrumb: 'Create Multi-line' },
+              resolve: {
+                offices: OfficesResolver,
+                currencies: CurrenciesResolver,
+                paymentTypes: PaymentTypesResolver,
+                glAccounts: GlAccountsResolver
               }
             },
             {

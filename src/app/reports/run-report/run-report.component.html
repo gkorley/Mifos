@@ -54,6 +54,34 @@
                 <strong>{{ 'labels.commons.required' | translate }}</strong>
               </mat-error>
             </mat-form-field>
+
+            <mat-form-field class="form-field" *ngSwitchCase="'multiselect'">
+              <mat-label>{{ param.label }}</mat-label>
+              <mat-select required multiple [formControlName]="param.name">
+                <mat-select-trigger>
+                  {{ multiSelectSummary(param) }}
+                </mat-select-trigger>
+                <mat-option>
+                  <ngx-mat-select-search
+                    [formControl]="multiSelectSearch[param.name]"
+                    [showToggleAllCheckbox]="true"
+                    [toggleAllCheckboxChecked]="shownOptionsSelected(param) === 'all'"
+                    [toggleAllCheckboxIndeterminate]="shownOptionsSelected(param) === 'some'"
+                    [toggleAllCheckboxTooltipMessage]="'labels.text.Select all shown' | translate"
+                    (toggleAll)="toggleShownOptions(param, $event)"
+                    placeholderLabel="{{ 'labels.text.Search' | translate }}"
+                    noEntriesFoundLabel="{{ 'labels.text.No data found' | translate }}"
+                  ></ngx-mat-select-search>
+                </mat-option>
+                <mat-option *ngFor="let option of shownOptions[param.name]" [value]="option.id">
+                  {{ option.name }}
+                </mat-option>
+              </mat-select>
+              <mat-error *ngIf="reportForm.controls[param.name].hasError('required')">
+                {{ param.label }} {{ 'labels.commons.is' | translate }}
+                <strong>{{ 'labels.commons.required' | translate }}</strong>
+              </mat-error>
+            </mat-form-field>
           </ng-container>
         </ng-container>
 
@@ -119,9 +147,13 @@
 
 <div class="container output" *ngIf="isCollapsed">
   <mat-card>
-    <div class="m-b-20">
+    <div class="m-b-20 layout-row gap-20px responsive-column">
       <button mat-raised-button color="primary" (click)="isCollapsed = false">
         {{ 'labels.buttons.Parameters' | translate }}
+      </button>
+      <button mat-stroked-button type="button" (click)="openReportsInNewTab()">
+        <fa-icon icon="external-link-alt" class="m-r-10"></fa-icon>
+        {{ 'labels.buttons.Run another report in a new tab' | translate }}
       </button>
     </div>
 

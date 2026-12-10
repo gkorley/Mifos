@@ -13,12 +13,22 @@ import { Router, RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { activities } from '../activities';
+
+/** Custom Services */
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
+import { HomeService } from '../home.service';
+
+/** Imports */
 import { MatAutocompleteTrigger, MatAutocomplete, MatOption } from '@angular/material/autocomplete';
 import { AsyncPipe } from '@angular/common';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { MatTooltip } from '@angular/material/tooltip';
 import { ClientTrendsBarComponent } from './client-trends-bar/client-trends-bar.component';
+import { LoanAgeingTableComponent } from './loan-ageing-table/loan-ageing-table.component';
 import { AmountDisbursedPieComponent } from './amount-disbursed-pie/amount-disbursed-pie.component';
 import { AmountCollectedPieComponent } from './amount-collected-pie/amount-collected-pie.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+
 /**
  * Dashboard component.
  */
@@ -31,100 +41,128 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
     MatAutocompleteTrigger,
     MatAutocomplete,
     ClientTrendsBarComponent,
+    LoanAgeingTableComponent,
     AmountDisbursedPieComponent,
     AmountCollectedPieComponent,
-    AsyncPipe
+    AsyncPipe,
+    FaIconComponent,
+    MatTooltip
   ]
 })
 export class DashboardComponent implements OnInit {
   private router = inject(Router);
+  private authService = inject(AuthenticationService);
+  private homeService = inject(HomeService);
 
-  /** Array of all user activities */
+  username: string;
   userActivity: string[];
-  /** Array of most recent user activities */
   recentActivities: string[];
-  /** Array of most frequent user activities */
   frequentActivities: string[];
-  /** Search Text. */
   searchText: UntypedFormControl = new UntypedFormControl();
-  /** Filtered Activities. */
   filteredActivities: Observable<any[]>;
-  /** All User Activities. */
   allActivities: any[] = activities;
 
-  /**
-   * Gets user activities from local storage.
-   */
+  /** Finance dashboard KPIs (BIM) sourced from the DashboardKpis report. */
+  kpiData = {
+    numberOfLoanClients: 0,
+    activeLoanClients: 0,
+    loanPortfolioBalance: 0,
+    loansDueToday: 0,
+    loansDueThisWeek: 0,
+    loansInGoodStanding: 0,
+    pastDueLoans: 0
+  };
+  kpiLoading = true;
+  kpiError = false;
+
   constructor() {
-    this.userActivity = JSON.parse(localStorage.getItem('mifosXLocation'));
+    try {
+      const raw = localStorage.getItem('mifosXLocation');
+      this.userActivity = (raw && raw !== 'undefined' ? JSON.parse(raw) : []) || [];
+    } catch {
+      this.userActivity = [];
+    }
   }
 
   ngOnInit() {
+    try {
+      const credentials = this.authService.getCredentials();
+      this.username = credentials?.username || '';
+    } catch {
+      this.username = '';
+    }
     this.recentActivities = this.getRecentActivities();
     this.frequentActivities = this.getFrequentActivities();
     this.setFilteredActivities();
+    this.loadKpis();
   }
 
-  /**
-   * Returns top eight recent activities.
-   */
-  getRecentActivities() {
-    const reverseActivities = this.userActivity.reverse();
-    const uniqueActivities: string[] = [];
-    reverseActivities.forEach((activity: string) => {
-      if (!uniqueActivities.includes(activity)) {
-        uniqueActivities.push(activity);
+  /** Loads the finance KPI summary from the DashboardKpis report. */
+  loadKpis() {
+    this.kpiLoading = true;
+    this.kpiError = false;
+    this.homeService.getDashboardKpis().subscribe({
+      next: (response: any[]) => {
+        const row = Array.isArray(response) && response.length ? response[0] : {};
+        this.kpiData = {
+          numberOfLoanClients: Number(row['Number of Loan Clients'] ?? 0),
+          activeLoanClients: Number(row['Active Loan Clients'] ?? 0),
+          loanPortfolioBalance: Number(row['Loan Portfolio Balance'] ?? 0),
+          loansDueToday: Number(row['Loans Due Today'] ?? 0),
+          loansDueThisWeek: Number(row['Loans Due This Week'] ?? 0),
+          loansInGoodStanding: Number(row['Loans in Good Standing'] ?? 0),
+          pastDueLoans: Number(row['Past Due Loans'] ?? 0)
+        };
+        this.kpiLoading = false;
+      },
+      error: () => {
+        this.kpiError = true;
+        this.kpiLoading = false;
       }
     });
-    const topEightRecentActivities = uniqueActivities
+  }
+
+  getRecentActivities(): string[] {
+    const reversed = [...this.userActivity].reverse();
+    const unique: string[] = [];
+    reversed.forEach((a: string) => {
+      if (!unique.includes(a)) unique.push(a);
+    });
+    return unique
       .filter(
-        (activity: string) => ![
+        (a: string) => ![
             '/',
             '/login',
             '/home',
             '/dashboard'
-          ].includes(activity)
+          ].includes(a)
       )
       .slice(0, 8);
-    return topEightRecentActivities;
   }
 
-  /**
-   * Returns top eight frequent activities.
-   */
-  getFrequentActivities() {
-    const frequencyCounts: any = {};
-    let index = this.userActivity?.length;
-    while (index) {
-      const activity = this.userActivity[--index];
-      frequencyCounts[activity] = (frequencyCounts[activity] || 0) + 1;
-    }
-    const frequencyCountsArray = Object.entries(frequencyCounts);
-    const topEigthFrequentActivities = frequencyCountsArray
-      .sort((a: any, b: any) => b[1] - a[1])
-      .map((entry: any[]) => entry[0])
+  getFrequentActivities(): string[] {
+    const counts: Record<string, number> = {};
+    this.userActivity.forEach((a: string) => {
+      counts[a] = (counts[a] || 0) + 1;
+    });
+    return Object.entries(counts)
+      .sort((a, b) => b[1] - a[1])
+      .map(([path]) => path)
       .filter(
-        (activity: string) => ![
+        (a: string) => ![
             '/',
             '/login',
             '/home',
             '/dashboard'
-          ].includes(activity)
+          ].includes(a)
       )
       .slice(0, 8);
-    return topEigthFrequentActivities;
   }
 
-  /**
-   * Navigates to the activity
-   */
   navigatetoActivity(activity: string) {
     this.router.navigateByUrl(activity);
   }
 
-  /**
-   * Sets filtered activities for autocomplete.
-   */
   setFilteredActivities() {
     this.filteredActivities = this.searchText.valueChanges.pipe(
       map((activity: any) => (typeof activity === 'string' ? activity : activity.activity)),
@@ -132,12 +170,7 @@ export class DashboardComponent implements OnInit {
     );
   }
 
-  /**
-   * Filters activities.
-   * @param activityName Activity name to filter activity by.
-   * @returns {any} Filtered activities.
-   */
-  private filterActivity(activityName: string): any {
+  private filterActivity(activityName: string): any[] {
     const filterValue = activityName.toLowerCase();
     return this.allActivities.filter((activity) => activity.activity.toLowerCase().indexOf(filterValue) === 0);
   }

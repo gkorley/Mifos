@@ -56,7 +56,7 @@
       }
 
       .mdc-line-ripple::after {
-        border-bottom-color: var(--md-sys-color-primary, #1074b9);
+        border-bottom-color: var(--md-sys-color-primary, #00427e);
       }
 
       .mat-mdc-select {
@@ -114,7 +114,7 @@
 
     // Bottom indicator line
     .mdc-line-ripple::after {
-      border-bottom-color: var(--md-sys-color-primary, #1074b9);
+      border-bottom-color: var(--md-sys-color-primary, #00427e);
     }
 
     // Input field
@@ -192,7 +192,7 @@
 
   ::ng-deep {
     .mdc-linear-progress__bar-inner {
-      border-color: var(--md-sys-color-primary, #1074b9);
+      border-color: var(--md-sys-color-primary, #00427e);
     }
   }
 }
@@ -255,7 +255,7 @@
 
   .success-icon {
     font-size: 3rem;
-    color: var(--md-sys-color-primary, #1074b9);
+    color: var(--md-sys-color-primary, #00427e);
   }
 
   h3 {

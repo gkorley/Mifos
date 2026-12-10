@@ -1,17 +1,17 @@
 {
-  "short_name": "Mifos® X",
-  "name": "Mifos® X Web App",
+  "short_name": "BIM",
+  "name": "BIM Micro-Finance",
   "start_url": "/",
   "scope": "/",
-  "theme_color": "#fff",
+  "theme_color": "#1a4b7a",
   "background_color": "#fff",
   "display": "standalone",
-  "description": "Mifos® X Web App is the default web application built on top of the Apache Fineract® platform for the Mifos® user community leveraging the popular Angular framework.",
+  "description": "BIM Micro-Finance - Powered by Apache Fineract®",
   "icons": [
     {
-      "src": "assets/images/MifosX_logo.png",
+      "src": "assets/images/bim-logo.jpg",
       "sizes": "182x184",
-      "type": "image/png"
+      "type": "image/jpeg"
     }
   ]
 }

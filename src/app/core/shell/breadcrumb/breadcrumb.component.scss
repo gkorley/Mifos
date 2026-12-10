@@ -41,7 +41,8 @@
       .breadcrumb-link {
         a {
           text-decoration: none;
-          color: $status-approved;
+          color: $bim-navy;
+          font-weight: 500;
 
           &:hover {
             text-decoration: underline;
@@ -51,8 +52,13 @@
         &::after {
           content: '/';
           margin: 0 0.4rem;
+          color: $bim-grey;
         }
       }
     }
   }
+}
+
+:host-context(.dark-theme) .breadcrumb-wrapper .breadcrumb .breadcrumb-label .breadcrumb-link a {
+  color: $bim-navy-light;
 }

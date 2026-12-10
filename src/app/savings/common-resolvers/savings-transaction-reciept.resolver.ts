@@ -39,7 +39,7 @@ export class SavingsTransactionRecieptResolver {
     return this.reportsService.getPentahoRunReportData(
       'Savings Transaction Receipt',
       data,
-      'default',
+      this.settingsService.tenantIdentifier,
       this.settingsService.language.code,
       this.settingsService.dateFormat
     );

@@ -80,6 +80,8 @@ export class PersonalDataTabComponent implements OnDestroy {
 
   /** Client View Data */
   clientViewData!: ClientViewData;
+  /** Institution Customer ID from client_kyc_details datatable */
+  institutionCustomerId: string | null = null;
   /** PDF Display Control */
   showPdf = false;
   pdfUrl: SafeResourceUrl | null = null;
@@ -89,7 +91,29 @@ export class PersonalDataTabComponent implements OnDestroy {
   constructor() {
     this.route.parent.data.pipe(takeUntilDestroyed()).subscribe((data: { clientViewData: ClientViewData }) => {
       this.clientViewData = data.clientViewData;
+      this.loadInstitutionCustomerId();
     });
+  }
+
+  private loadInstitutionCustomerId(): void {
+    if (!this.clientViewData?.id) {
+      return;
+    }
+    this.clientsService
+      .getClientDatatable(String(this.clientViewData.id), 'client_kyc_details')
+      .pipe(
+        takeUntil(this.destroy$),
+        catchError(() => EMPTY)
+      )
+      .subscribe((result: any) => {
+        if (!result?.columnHeaders || !result?.data?.length) {
+          return;
+        }
+        const colIndex = result.columnHeaders.findIndex((h: any) => h.columnName === 'institution_customer_id');
+        if (colIndex !== -1 && result.data[0]?.row) {
+          this.institutionCustomerId = result.data[0].row[colIndex] ?? null;
+        }
+      });
   }
 
   /**

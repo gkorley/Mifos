@@ -53,9 +53,18 @@ export class ClientDatatableStepComponent implements OnInit {
       if (!input.isColumnNullable) {
         if (this.isNumeric(input.columnDisplayType)) {
           inputItems[input.controlName] = new UntypedFormControl(0, [Validators.required]);
+        } else if (this.isBoolean(input.columnDisplayType)) {
+          // Boolean controls always carry a real value (checked/unchecked), so a
+          // NOT NULL boolean column must seed `false`, not '' — '' fails
+          // Validators.required forever since mat-checkbox never re-emits it,
+          // permanently invalidating the form (and hiding the Preview/Submit
+          // step, since it only renders when every datatable form is valid).
+          inputItems[input.controlName] = new UntypedFormControl(false, [Validators.required]);
         } else {
           inputItems[input.controlName] = new UntypedFormControl('', [Validators.required]);
         }
+      } else if (this.isBoolean(input.columnDisplayType)) {
+        inputItems[input.controlName] = new UntypedFormControl(false);
       } else {
         inputItems[input.controlName] = new UntypedFormControl('');
       }

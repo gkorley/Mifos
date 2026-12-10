@@ -133,5 +133,12 @@ export const BulkImports = [
     urlSuffix: '/recurringdepositaccounts/transactions',
     permission: 'READ_CLIENT',
     formFields: 1
+  },
+  {
+    name: 'Monthly Deductions',
+    entityType: 'govtpayrolldeductions',
+    urlSuffix: '/loans/repayments/govtdeductions',
+    permission: 'READ_CLIENT',
+    formFields: 1
   }
 ];

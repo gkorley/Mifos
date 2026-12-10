@@ -11,15 +11,16 @@
 <html lang="en" class="h-full bg-gray-100">
   <head>
     <meta charset="utf-8" />
-    <title>{{'APP_NAME' | translate}}</title>
+    <title>BIM Micro-Finance</title>
     <base href="/" />
+    <meta name="theme-color" content="#00427e" />
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
 
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
-    <link rel="icon" type="image/png" href="assets/images/MifosX_logo.png" sizes="182x184" />
-    <link rel="apple-touch-icon" type="image/png" href="apple-touch-icon.png" sizes="182x184" />
+    <link rel="icon" type="image/jpeg" href="assets/images/bim-logo.jpg" sizes="182x184" />
+    <link rel="apple-touch-icon" type="image/jpeg" href="assets/images/bim-logo.jpg" sizes="182x184" />
     <link rel="manifest" href="manifest.json" />
 
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
@@ -28,6 +29,141 @@
       rel="stylesheet"
     />
     <link href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Mono:300" rel="stylesheet" />
+    <!--
+      "BI Microfinance" loader styles. Inline so the loader renders before Angular bootstraps
+      (styles.css is loaded non-blocking in production). Also used by <mifosx-bim-loader>.
+    -->
+    <style>
+      .bim-loader {
+        position: fixed;
+        inset: 0;
+        z-index: 10000;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        background: #fff;
+        font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      }
+      .bim-loader--inline {
+        position: relative;
+        inset: auto;
+        z-index: auto;
+        height: 300px;
+        background: transparent;
+      }
+      .bim-loader__word {
+        display: flex;
+        align-items: baseline;
+        font-size: 44px;
+        line-height: 1;
+        white-space: nowrap;
+      }
+      .bim-loader--inline .bim-loader__word {
+        font-size: 28px;
+      }
+      .bim-loader__char {
+        display: inline-block;
+        opacity: 0;
+        transform: translateY(0.35em);
+        animation:
+          bim-rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--i) * 55ms) forwards,
+          bim-wave 2.4s ease-in-out calc(1.2s + var(--i) * 70ms) infinite;
+      }
+      .bim-loader__bi {
+        color: #00427e;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+      }
+      .bim-loader__mf {
+        color: #727272;
+        font-weight: 300;
+        letter-spacing: 0.05em;
+      }
+      .bim-loader__gap {
+        width: 0.3em;
+      }
+      .bim-loader__track {
+        position: relative;
+        width: 220px;
+        height: 3px;
+        overflow: hidden;
+        border-radius: 3px;
+        background: rgb(0 66 126 / 12%);
+        opacity: 0;
+        animation: bim-fade 0.4s ease 0.7s forwards;
+      }
+      .bim-loader--inline .bim-loader__track {
+        width: 160px;
+      }
+      .bim-loader__track::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: -40%;
+        width: 40%;
+        border-radius: 3px;
+        background: #00427e;
+        animation: bim-slide 1.3s ease-in-out infinite;
+      }
+      .dark-theme .bim-loader {
+        background: #303030;
+      }
+      .dark-theme .bim-loader--inline {
+        background: transparent;
+      }
+      .dark-theme .bim-loader__bi {
+        color: #8fb6e0;
+      }
+      .dark-theme .bim-loader__mf {
+        color: #b4b8be;
+      }
+      .dark-theme .bim-loader__track {
+        background: rgb(143 182 224 / 18%);
+      }
+      .dark-theme .bim-loader__track::before {
+        background: #8fb6e0;
+      }
+      @keyframes bim-rise {
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      @keyframes bim-wave {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.45;
+        }
+      }
+      @keyframes bim-fade {
+        to {
+          opacity: 1;
+        }
+      }
+      @keyframes bim-slide {
+        to {
+          left: 100%;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .bim-loader__char,
+        .bim-loader__track {
+          opacity: 1;
+          transform: none;
+          animation: none;
+        }
+        .bim-loader__track::before {
+          left: 30%;
+          animation: none;
+        }
+      }
+    </style>
     <!-- Load environment variables -->
   </head>
   <body class="h-full">
@@ -105,11 +241,26 @@
     </script>
 
     <mifosx-web-app>
-      <div class="loader-wrapper">
-        <div class="bottom triangle"></div>
-        <div class="top triangle"></div>
-        <div class="left triangle"></div>
-        <div class="right triangle"></div>
+      <!-- Keep in sync with src/app/shared/bim-loader/bim-loader.component.ts -->
+      <div class="bim-loader" role="status" aria-label="Loading">
+        <div class="bim-loader__word" aria-hidden="true">
+          <span class="bim-loader__char bim-loader__bi" style="--i: 0">B</span>
+          <span class="bim-loader__char bim-loader__bi" style="--i: 1">I</span>
+          <span class="bim-loader__gap"></span>
+          <span class="bim-loader__char bim-loader__mf" style="--i: 2">M</span>
+          <span class="bim-loader__char bim-loader__mf" style="--i: 3">i</span>
+          <span class="bim-loader__char bim-loader__mf" style="--i: 4">c</span>
+          <span class="bim-loader__char bim-loader__mf" style="--i: 5">r</span>
+          <span class="bim-loader__char bim-loader__mf" style="--i: 6">o</span>
+          <span class="bim-loader__char bim-loader__mf" style="--i: 7">f</span>
+          <span class="bim-loader__char bim-loader__mf" style="--i: 8">i</span>
+          <span class="bim-loader__char bim-loader__mf" style="--i: 9">n</span>
+          <span class="bim-loader__char bim-loader__mf" style="--i: 10">a</span>
+          <span class="bim-loader__char bim-loader__mf" style="--i: 11">n</span>
+          <span class="bim-loader__char bim-loader__mf" style="--i: 12">c</span>
+          <span class="bim-loader__char bim-loader__mf" style="--i: 13">e</span>
+        </div>
+        <div class="bim-loader__track"></div>
       </div>
     </mifosx-web-app>
   </body>

@@ -21,6 +21,7 @@ import { NgClass, AsyncPipe } from '@angular/common';
 import { SidenavComponent } from './sidenav/sidenav.component';
 import { ToolbarComponent } from './toolbar/toolbar.component';
 import { BreadcrumbComponent } from './breadcrumb/breadcrumb.component';
+import { TenantBannerComponent } from 'app/shared/tenant-banner/tenant-banner.component';
 import { ContentComponent } from './content/content.component';
 import { FooterComponent } from '../../shared/footer/footer.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
@@ -41,6 +42,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
     MatSidenavContent,
     ToolbarComponent,
     BreadcrumbComponent,
+    TenantBannerComponent,
     ContentComponent,
     FooterComponent,
     AsyncPipe
@@ -58,7 +60,7 @@ export class ShellComponent implements OnInit, OnDestroy {
   /** Sets the initial state of sidenav as collapsed. Not collapsed if false. */
   sidenavCollapsed = true;
   /** Progress bar mode. */
-  progressBarMode: string;
+  progressBarMode = 'none';
   /** Subscription to progress bar. */
   progressBar$: Subscription;
 

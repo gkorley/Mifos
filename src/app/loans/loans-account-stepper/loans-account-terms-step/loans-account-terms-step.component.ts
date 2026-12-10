@@ -437,6 +437,20 @@ export class LoansAccountTermsStepComponent implements OnInit, OnChanges {
         this.loansAccountTermsForm.removeControl('fixedPrincipalPercentagePerInstallment');
       }
     });
+
+    this.loansAccountTermsForm.get('interestType').valueChanges.subscribe((interestType) => {
+      // "Is Equal Amortization" only applies to declining balance interest (id 0); it recomputes total
+      // interest and flattens it into equal installments. For Flat interest (id 1) it is a no-op that the
+      // backend rejects, so clear it whenever Flat is selected to keep the form consistent with the checkbox
+      // being hidden (see isFlatInterestMethod()).
+      if (interestType === 1) {
+        this.loansAccountTermsForm.patchValue({ isEqualAmortization: false });
+      }
+    });
+  }
+
+  isFlatInterestMethod(): boolean {
+    return this.loansAccountTermsForm?.value?.interestType === 1;
   }
 
   setAdvancedPaymentStrategyControls(): void {
