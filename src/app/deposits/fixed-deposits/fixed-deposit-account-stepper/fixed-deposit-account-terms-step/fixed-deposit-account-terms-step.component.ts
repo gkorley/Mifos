@@ -86,6 +86,7 @@ export class FixedDepositAccountTermsStepComponent implements OnInit, OnChanges 
         depositAmount: this.fixedDepositsAccountTemplate.depositAmount
           ? this.fixedDepositsAccountTemplate.depositAmount
           : 0,
+        nominalAnnualInterestRate: this.fixedDepositsAccountTemplate.nominalAnnualInterestRate,
         depositPeriod: this.fixedDepositsAccountTemplate.depositPeriod,
         depositPeriodFrequencyId: this.fixedDepositsAccountTemplate.depositPeriodFrequency.id
       });
@@ -116,6 +117,15 @@ export class FixedDepositAccountTermsStepComponent implements OnInit, OnChanges 
       depositAmount: [
         0,
         Validators.required
+      ],
+      // BIM: agreed (negotiated) annual rate for this deposit; starts at the product chart's rate
+      nominalAnnualInterestRate: [
+        '',
+        [
+          Validators.required,
+          Validators.min(0.01),
+          Validators.max(100)
+        ]
       ],
       depositPeriod: [
         '',
@@ -150,7 +160,27 @@ export class FixedDepositAccountTermsStepComponent implements OnInit, OnChanges 
         depositPeriod: this.fixedDepositsAccountProductTemplate.minDepositTerm,
         depositPeriodFrequencyId: this.fixedDepositsAccountProductTemplate.minDepositTermType.id
       });
+      this.fixedDepositAccountTermsForm.patchValue({ nominalAnnualInterestRate: this.productChartRate() });
     }
+  }
+
+  /**
+   * BIM: the product chart's rate, used as the starting value of the agreed rate.
+   * Picks the first slab whose amount range fits the deposit amount, else the first slab.
+   */
+  productChartRate(): number | string {
+    const slabs: any[] = this.fixedDepositsAccountProductTemplate?.accountChart?.chartSlabs || [];
+    if (!slabs.length) {
+      return '';
+    }
+    const amount = Number(this.fixedDepositAccountTermsForm.value.depositAmount) || 0;
+    const slab =
+      slabs.find(
+        (s: any) =>
+          (s.amountRangeFrom == null || amount >= s.amountRangeFrom) &&
+          (s.amountRangeTo == null || amount <= s.amountRangeTo)
+      ) || slabs[0];
+    return slab.annualInterestRate;
   }
 
   /**
